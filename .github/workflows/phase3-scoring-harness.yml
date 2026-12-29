@@ -36,4 +36,4 @@ jobs:
         with:
           name: phase3-scoring-metric-report
           path: phase3/reports/scoring-evaluation.json
-          retention-days: 3
+          retention-days: 1
