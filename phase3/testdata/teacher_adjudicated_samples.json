@@ -1,0 +1,136 @@
+{
+  "dataset": "synthetic_teacher_adjudicated_math_answers_v1",
+  "privacy": "fully synthetic; no real student data",
+  "purpose": "Validate the scoring-metric implementation only. suggested_score values are fixed synthetic fixtures, not outputs from an AI model.",
+  "score_scale": "raw points per question; normalized_percent = score / max_score * 100",
+  "samples": [
+    {
+      "response_id": "Q1-A",
+      "question_id": "Q1",
+      "max_score": 5,
+      "teacher_score": 5,
+      "suggested_score": 5,
+      "evidence": "3(x - 2) = 2x + 5; 3x - 6 = 2x + 5; x = 11",
+      "criterion_scores": [
+        2,
+        2,
+        1
+      ]
+    },
+    {
+      "response_id": "Q1-B",
+      "question_id": "Q1",
+      "max_score": 5,
+      "teacher_score": 3,
+      "suggested_score": 4,
+      "evidence": "Correct expansion; sign error while moving the constant term.",
+      "criterion_scores": [
+        2,
+        1,
+        0
+      ]
+    },
+    {
+      "response_id": "Q2-A",
+      "question_id": "Q2",
+      "max_score": 4,
+      "teacher_score": 4,
+      "suggested_score": 4,
+      "evidence": "x² - 9 = (x - 3)(x + 3)",
+      "criterion_scores": [
+        2,
+        2
+      ]
+    },
+    {
+      "response_id": "Q2-B",
+      "question_id": "Q2",
+      "max_score": 4,
+      "teacher_score": 0,
+      "suggested_score": 2,
+      "evidence": "Writes (x - 3)², which is not equivalent to x² - 9.",
+      "criterion_scores": [
+        1,
+        0
+      ]
+    },
+    {
+      "response_id": "Q3-A",
+      "question_id": "Q3",
+      "max_score": 4,
+      "teacher_score": 4,
+      "suggested_score": 3,
+      "evidence": "1/2 + 2/3 - 1/6 = 3/6 + 4/6 - 1/6 = 1",
+      "criterion_scores": [
+        2,
+        1,
+        1
+      ]
+    },
+    {
+      "response_id": "Q3-B",
+      "question_id": "Q3",
+      "max_score": 4,
+      "teacher_score": 2,
+      "suggested_score": 2,
+      "evidence": "Uses denominator 6 correctly but makes a numerator arithmetic error.",
+      "criterion_scores": [
+        2,
+        0,
+        0
+      ]
+    },
+    {
+      "response_id": "Q4-A",
+      "question_id": "Q4",
+      "max_score": 3,
+      "teacher_score": 3,
+      "suggested_score": 3,
+      "evidence": "Total 40; 24/40 = 60%; 4/40 = 0.1",
+      "criterion_scores": [
+        1,
+        1,
+        1
+      ]
+    },
+    {
+      "response_id": "Q4-B",
+      "question_id": "Q4",
+      "max_score": 3,
+      "teacher_score": 1,
+      "suggested_score": 2,
+      "evidence": "Correct total count only; percentage calculation is incorrect.",
+      "criterion_scores": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "response_id": "Q5-A",
+      "question_id": "Q5",
+      "max_score": 6,
+      "teacher_score": 6,
+      "suggested_score": 6,
+      "evidence": "SSS gives triangle congruence; equal adjacent angles on a straight line imply 90°.",
+      "criterion_scores": [
+        2,
+        2,
+        2
+      ]
+    },
+    {
+      "response_id": "Q5-B",
+      "question_id": "Q5",
+      "max_score": 6,
+      "teacher_score": 2,
+      "suggested_score": 4,
+      "evidence": "States symmetry intuition but does not establish congruence or justify the right angle.",
+      "criterion_scores": [
+        1,
+        1,
+        0
+      ]
+    }
+  ]
+}
