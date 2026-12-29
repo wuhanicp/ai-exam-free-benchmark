@@ -30,6 +30,7 @@ jobs:
         run: |
           python phase3/scripts/evaluate_scoring.py \
             --input phase3/testdata/teacher_adjudicated_samples.json \
+            --rubrics phase3/testdata/rubrics.json \\
             --output phase3/reports/scoring-evaluation.json
       - name: Upload synthetic evaluation report
         uses: actions/upload-artifact@v4
