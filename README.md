@@ -1,14 +1,42 @@
 # AI Exam Free Benchmark
 
-公开、脱敏的 AI 阅卷技术验证仓库。仅使用合成试卷，不包含真实学生数据。
+公开、脱敏的 AI 阅卷技术验证仓库。仅使用合成试卷和合成评分样本，不包含真实学生数据。
 
 ## 零费用安全边界
+
 - GitHub Actions 仅使用 GitHub-hosted 标准 `ubuntu-latest` CPU runner。
 - 不使用 GPU、larger runner、自托管 runner、云市场或第三方付费 API。
 - 不配置支付信息、Secrets、自动升级或付费云资源。
+- 工作流直接依赖已固定版本；报告 artifact 仅保留 1 天。
 - 若标准 runner 的时间/内存/磁盘不足，任务失败后记录为资源限制；不得转向付费资源。
 
-## Phase 1
-流水线分别验证合成样本生成、PaddleOCR 3.x CPU 推理、MinerU 4.x Basic + ONNX CPU 解析。模型下载和依赖安装可能因上游版本、网络或 runner 资源而失败。失败不代表技术方案不可行，也不授权使用付费资源。指标仅为关键字符串召回率，不是 CER 或生产验收结果。
+## 当前验证进度
 
-查看 [Phase 1 说明](phase1/README.md) 和 [零费用执行政策](docs/free-cloud-execution-policy.md)。
+| 阶段 | 已完成内容 | 结论 |
+|---|---|---|
+| Phase 1 | PaddleOCR 3.8.0、MinerU 4.5.6 Basic ONNX CPU；三页合成印刷体试卷 | 两者均 26/26 关键字符串 |
+| Phase 2A | PP-OCRv5 Server 检测与识别模型 CPU 推理 | 26/26 关键字符串 |
+| Phase 3 | 五类数学评分细则、10 份合成样本、评分指标与rubric一致性检查 | 框架测试通过；不是 AI 阅卷准确率 |
+| Phase 4 | 数学公式识别候选与数据集许可审查 | 规划/尽调中，未下载模型或数据 |
+
+## 重要限制
+
+- Phase 1 / 2 的 26/26 只是小样本关键字符串召回率，不是 CER、完整文本准确率、公式结构准确率、手写识别准确率或批改准确率。
+- Phase 3 的建议分数是预设测试值，不是 AI 模型推理结果。
+- 当前没有获得可用于商业产品测试的、许可清晰且零成本的真实中文手写答卷数据集。
+- AI 评分必须保留证据、支持教师复核和改分；未经教师确认不得作为最终成绩。
+
+## 分阶段文档
+
+- [Phase 1 — PaddleOCR / MinerU 印刷体回归](phase1/README.md)
+- [Phase 2 — 手写、公式与批改验证](phase2/README.md)
+- [Phase 3 — 数学评分与教师复核指标框架](phase3/README.md)
+- [Phase 4 — 数学公式识别与答题区域匹配计划](phase4/README.md)
+- [手写数学数据集许可审查](docs/handwritten-math-dataset-rights-review-2026-12-30.md)
+- [零费用云端执行政策](docs/free-cloud-execution-policy.md)
+
+## 主要成功运行
+
+- [Phase 1 pinned CPU regression](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52572058231)
+- [Phase 2A PP-OCRv5 CPU regression](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52572064497)
+- [Phase 3 rubric and metric harness](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52572275690)
