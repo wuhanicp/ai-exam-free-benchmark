@@ -44,17 +44,15 @@ jobs:
           git clone --depth 1 https://huggingface.co/wanderkid/unimernet_tiny /tmp/UniMERNet/models/unimernet_tiny
           test -s /tmp/UniMERNet/models/unimernet_tiny/unimernet_tiny.pth
       - name: Generate synthetic formula fixtures
-        run: |
-          python -m pip install Pillow==11.1.0 matplotlib==3.10.0
-          python phase4/scripts/generate_synthetic_formulas.py
+        run: python phase4/scripts/generate_synthetic_formulas.py
       - name: Configure tiny checkpoint for CPU
         working-directory: /tmp/UniMERNet
         run: |
           python - <<'PY'
           from pathlib import Path
           source = Path("configs/demo.yaml").read_text(encoding="utf-8")
-          source = source.replace("./models/unimernet_base", "./models/unimernet_tiny")
           source = source.replace("./models/unimernet_base/unimernet_base.pth", "./models/unimernet_tiny/unimernet_tiny.pth")
+          source = source.replace("./models/unimernet_base", "./models/unimernet_tiny")
           source = source.replace('device: "cuda"', 'device: "cpu"')
           source = source.replace("distributed: True", "distributed: False")
           Path("configs/demo_cpu.yaml").write_text(source, encoding="utf-8")
