@@ -40,3 +40,8 @@ AI output is a suggestion only. Any low-confidence answer, missing evidence, amb
 - Rubric schema: drafted with synthetic examples.
 - Metric harness: implementation included; validate it with the public CPU workflow before relying on it.
 - AI grading model: not run or evaluated in this phase.
+
+
+## Latest execution
+
+**Metric harness smoke test: PASS** — [Run #3](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52571742327). The ten synthetic fixtures produced 50% exact agreement, 0.70-point MAE, 16.30 percentage-point normalized MAE and 0.6685 quadratic weighted kappa. These are fixture outputs only; no AI grader was run and no grading-quality conclusion can be drawn. See [execution report](reports/phase3-metric-harness-results.md).
