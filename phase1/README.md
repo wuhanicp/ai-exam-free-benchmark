@@ -24,3 +24,5 @@ python phase1/scripts/generate_synthetic_exam.py --out phase1/testdata
 
 ## 自动化执行记录
 流水线配置位于 `.github/workflows/phase1-free-benchmark.yml`。执行结果以 GitHub Actions 页面中的真实 run 和 artifact 为准；没有运行记录时，不视为模型测试已启动。
+
+流水线修复：已移除无依赖清单时会导致失败的 pip cache 配置。
