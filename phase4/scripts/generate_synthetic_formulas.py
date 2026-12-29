@@ -41,9 +41,14 @@ def main():
           "source_kind":"synthetic_printed"})
         y+=crop.height+105
     page_path=root/"synthetic_answer_page.png"; page.save(page_path)
+    question_regions=[]
+    for qid in dict.fromkeys(item["question_id"] for item in records):
+        group=[item["bbox_xyxy"] for item in records if item["question_id"]==qid]
+        question_regions.append({"question_id":qid,"page_id":"SYNTH-PAGE-001",
+          "bbox_xyxy":[100,min(box[1] for box in group)-20,1500,max(box[3] for box in group)+20]})
     manifest={"schema_version":"1.0","dataset_kind":"synthetic_printed_formula_fixture",
       "page":{"page_id":"SYNTH-PAGE-001","image_path":page_path.name,
-      "width":page.width,"height":page.height},"formulas":records,
+      "width":page.width,"height":page.height},"question_regions":question_regions,"formulas":records,
       "limitations":["Synthetic printed formulas only; no handwriting.",
       "Ground-truth boxes are generated from the same rendering pipeline.",
       "No formula OCR model predictions are produced."]}
