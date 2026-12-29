@@ -41,6 +41,14 @@ def main():
     page_path=root/page["image_path"]; assert page_path.is_file(),f"Missing {page_path}"
     with Image.open(page_path) as im: assert im.size==(page["width"],page["height"])
     ids=set(); questions=set()
+    regions=data.get("question_regions",[])
+    region_ids=[r["question_id"] for r in regions]
+    assert len(region_ids)==len(set(region_ids)),"Duplicate question region IDs"
+    for region in regions:
+        x1,y1,x2,y2=region["bbox_xyxy"]
+        assert 0<=x1<x2<=page["width"] and 0<=y1<y2<=page["height"],region
+        assert region["page_id"]==page["page_id"]
+    association_checks=0
     for item in data["formulas"]:
         assert item["formula_id"] not in ids,"Duplicate formula_id"
         ids.add(item["formula_id"]); questions.add(item["question_id"])
@@ -50,8 +58,18 @@ def main():
         assert 0<=x1<x2<=page["width"] and 0<=y1<y2<=page["height"],item
         assert item["latex"].strip() and item["page_id"]==page["page_id"]
         assert item["source_kind"]=="synthetic_printed"
+        cx=(x1+x2)/2; cy=(y1+y2)/2
+        containing=[]
+        for region in regions:
+            rx1,ry1,rx2,ry2=region["bbox_xyxy"]
+            if rx1<=cx<=rx2 and ry1<=cy<=ry2:
+                containing.append(region)
+        assert len(containing)==1,f"Formula must belong to exactly one question region: {item['formula_id']}"
+        assert containing[0]["question_id"]==item["question_id"],f"Wrong question association: {item['formula_id']}"
+        association_checks+=1
     result={"status":"passed","dataset_kind":data["dataset_kind"],
       "formula_count":len(ids),"question_count":len(questions),
+      "question_region_count":len(regions),"formula_question_association_checks":association_checks,
       "page_dimensions":[page["width"],page["height"]],
       "integrity_checks":"passed","metric_self_tests":metric_tests(),
       "model_inference_performed":False,"handwriting_evaluated":False}
