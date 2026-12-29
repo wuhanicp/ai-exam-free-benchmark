@@ -1,9 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate synthetic exam OCR output against expected-string ground truth.
-
-This computes expected-string recall, not character error rate (CER) or a
-production accuracy score. Ground truth is a checklist of key strings.
-"""
+"""Evaluate synthetic exam OCR output against expected-string ground truth."""
 from __future__ import annotations
 import argparse
 import json
@@ -12,11 +8,14 @@ import unicodedata
 from pathlib import Path
 from typing import Any
 
+DASH_TRANSLATION = str.maketrans({
+    "\u2010": "-", "\u2011": "-", "\u2012": "-", "\u2013": "-",
+    "\u2014": "-", "\u2015": "-", "\u2212": "-",
+})
 
 def normalize(value: str) -> str:
-    value = unicodedata.normalize("NFKC", value)
+    value = unicodedata.normalize("NFKC", value).translate(DASH_TRANSLATION)
     return re.sub(r"\s+", "", value).casefold()
-
 
 def collect_strings(value: Any) -> list[str]:
     out: list[str] = []
@@ -30,14 +29,12 @@ def collect_strings(value: Any) -> list[str]:
             out.extend(collect_strings(child))
     return out
 
-
 def load_ocr_text(path: Path) -> str:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
         return "\n".join(collect_strings(data))
     except (json.JSONDecodeError, UnicodeDecodeError):
         return path.read_text(encoding="utf-8", errors="replace")
-
 
 def evaluate_pages(gt: dict[str, Any], page_texts: dict[int, str], engine: str) -> dict[str, Any]:
     page_results = []
@@ -64,7 +61,6 @@ def evaluate_pages(gt: dict[str, Any], page_texts: dict[int, str], engine: str) 
         "recall": round(hits / total, 4) if total else None,
         "pages": page_results,
     }
-
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
@@ -107,7 +103,6 @@ def main() -> int:
     args.out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
