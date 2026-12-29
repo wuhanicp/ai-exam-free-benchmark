@@ -1,0 +1,70 @@
+name: Phase 2A PP-OCRv5 Free CPU Smoke Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "phase2/**"
+      - "phase1/testdata/ground_truth.json"
+      - "phase1/scripts/generate_synthetic_exam.py"
+      - "phase1/scripts/evaluate_results.py"
+      - ".github/workflows/phase2-ppocrv5-cpu.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase2a-ppocrv5-free-cpu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ppocrv5-cpu:
+    name: PP-OCRv5 server CPU smoke test (printed synthetic pages)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install sample dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install reportlab pymupdf
+
+      - name: Generate synthetic exam
+        run: python phase1/scripts/generate_synthetic_exam.py --out phase1/testdata
+
+      - name: Install PaddlePaddle CPU and PaddleOCR
+        run: |
+          python -m pip install paddlepaddle==3.2.1
+          python -m pip install paddleocr==3.8.0
+
+      - name: Run explicit PP-OCRv5 server models on CPU
+        run: |
+          python phase2/scripts/run_ppocrv5.py \
+            --input-dir phase1/testdata \
+            --out-dir phase2/reports/ppocrv5
+
+      - name: Evaluate key-string recall (printed sample only)
+        run: |
+          python phase1/scripts/evaluate_results.py \
+            --ground-truth phase1/testdata/ground_truth.json \
+            --paddle-dir phase2/reports/ppocrv5 \
+            --out phase2/reports/ppocrv5-evaluation.json
+
+      - name: Upload PP-OCRv5 smoke-test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase2a-ppocrv5-cpu-report
+          path: |
+            phase2/reports/**
+            phase1/testdata/synthetic_junior_math_exam_v1.pdf
+          if-no-files-found: warn
+          retention-days: 7
