@@ -1,0 +1,112 @@
+{
+  "dataset": "synthetic_math_scoring_rubric_v1",
+  "privacy": "fully synthetic; no real student data",
+  "subject": "junior high mathematics",
+  "questions": [
+    {
+      "question_id": "Q1",
+      "topic": "linear_equation",
+      "max_score": 5,
+      "criteria": [
+        {
+          "criterion_id": "Q1-C1",
+          "description": "Correctly expand brackets / preserve equality",
+          "max_score": 2
+        },
+        {
+          "criterion_id": "Q1-C2",
+          "description": "Collect terms and isolate the unknown correctly",
+          "max_score": 2
+        },
+        {
+          "criterion_id": "Q1-C3",
+          "description": "Final answer x = 11",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "question_id": "Q2",
+      "topic": "factorization",
+      "max_score": 4,
+      "criteria": [
+        {
+          "criterion_id": "Q2-C1",
+          "description": "Recognize difference of squares",
+          "max_score": 2
+        },
+        {
+          "criterion_id": "Q2-C2",
+          "description": "Write both correct factors (x - 3)(x + 3)",
+          "max_score": 2
+        }
+      ]
+    },
+    {
+      "question_id": "Q3",
+      "topic": "fraction_arithmetic",
+      "max_score": 4,
+      "criteria": [
+        {
+          "criterion_id": "Q3-C1",
+          "description": "Use a valid common denominator",
+          "max_score": 2
+        },
+        {
+          "criterion_id": "Q3-C2",
+          "description": "Perform numerator arithmetic correctly",
+          "max_score": 1
+        },
+        {
+          "criterion_id": "Q3-C3",
+          "description": "Simplify to the final value 1",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "question_id": "Q4",
+      "topic": "statistics_probability",
+      "max_score": 3,
+      "criteria": [
+        {
+          "criterion_id": "Q4-C1",
+          "description": "Calculate total students as 40",
+          "max_score": 1
+        },
+        {
+          "criterion_id": "Q4-C2",
+          "description": "Calculate 80+ share as 24/40 = 60%",
+          "max_score": 1
+        },
+        {
+          "criterion_id": "Q4-C3",
+          "description": "Calculate below-60 probability as 4/40 = 0.1",
+          "max_score": 1
+        }
+      ]
+    },
+    {
+      "question_id": "Q5",
+      "topic": "geometry_proof",
+      "max_score": 6,
+      "criteria": [
+        {
+          "criterion_id": "Q5-C1",
+          "description": "Use AB = AC, BD = DC and shared AD to establish triangle congruence",
+          "max_score": 2
+        },
+        {
+          "criterion_id": "Q5-C2",
+          "description": "Derive equal adjacent angles at D from congruence",
+          "max_score": 2
+        },
+        {
+          "criterion_id": "Q5-C3",
+          "description": "Use B, D, C collinearity and equal supplementary angles to conclude 90 degrees",
+          "max_score": 2
+        }
+      ]
+    }
+  ]
+}
