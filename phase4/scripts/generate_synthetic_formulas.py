@@ -30,7 +30,7 @@ def main():
     parser.add_argument("--out",default="phase4/testdata")
     root=Path(parser.parse_args().out)
     crops=root/"formula_crops"; crops.mkdir(parents=True,exist_ok=True)
-    page=Image.new("RGB",(1600,2200),"white")
+    page=Image.new("RGB",(1600,2600),"white")
     records=[]; y=120
     for fid,qid,latex,kind in SAMPLES:
         path=crops/(fid+".png"); render_formula(latex,path)
