@@ -10,10 +10,13 @@ Phase 2 is deliberately split into three gates. Passing a software smoke test is
 - Compare its key-string recall with Phase 1, but do not label this a handwriting score.
 - Use only the public repository's standard GitHub-hosted `ubuntu-latest` CPU runner.
 
+**Result (2026-12-29): PASS.** Run #6 completed successfully. PP-OCRv5 3.8.0 server models loaded and ran on CPU. Key-string recall was 22/26 (84.62%) on the three synthetic printed pages; per-page recall was 87.5%, 70%, and 100%. Model initialization took 11.19 seconds and total inference took 23.99 seconds. The weakest page was the score-band/table page. See [Phase 2A results and dataset rights review](reports/phase2a-results-and-dataset-rights.md) and [workflow run](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52556672006).
+
 ### Gate B — genuine handwritten answer-sheet benchmark
 - Requires a legally usable, publicly downloadable dataset with clear terms for commercial use or a separately approved test license.
-- PaddleOCR's dataset index points to CASIA HWDB1.0–1.2 (3,895,135 handwritten character samples) and HWDB2.0–2.2 (5,091 page images / 52,230 text lines / 1,349,414 words). The index is not itself a dataset license. Do not download, redistribute or use it commercially until its original terms are reviewed.
-- No real student scripts, names, school identifiers, student IDs or personal data may enter this public benchmark.
+- PaddleOCR's dataset index points to CASIA HWDB1.0–1.2 (3,895,135 handwritten character samples) and HWDB2.0–2.2 (5,091 page images / 52,230 text lines / 1,349,414 words). The index is not itself a dataset license.
+- **Rights review result: blocked.** CASIA's official terms limit free use to academic research and state commercial use is subject to charge. SCUT-HCCDoc is non-commercial research only and has image provenance/copyright limitations. The ModelScope DataTang 1,297-image dataset is only a candidate: its Apache-2.0 metadata and DataTang copyright/commercial-use statements need authoritative clarification before use.
+- Do not download or place any of these datasets in the public repository until rights are confirmed. No real student scripts, names, school identifiers, student IDs or personal data may enter this public benchmark.
 - Required annotation: image/page ID, exact transcription, line/region boxes where applicable, formula transcription, answer-question association and adjudicated ground truth.
 - Metrics: CER, WER (where meaningful), exact-match rate, detection/region recall, formula-structure accuracy, page/answer association accuracy, confidence calibration and per-condition breakdown.
 
