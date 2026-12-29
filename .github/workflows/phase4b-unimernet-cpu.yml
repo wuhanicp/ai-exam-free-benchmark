@@ -1,0 +1,76 @@
+name: Phase 4B UniMERNet Tiny CPU Smoke Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "phase4/scripts/run_unimernet_cpu_smoke.py"
+      - ".github/workflows/phase4b-unimernet-cpu.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4b-unimernet-cpu-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unimernet-tiny-cpu:
+    name: UniMERNet tiny CPU inference on synthetic formulas
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout benchmark
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install CPU-only PyTorch
+        run: |
+          python -m pip install torch==2.2.2+cpu torchvision==0.17.2+cpu --index-url https://download.pytorch.org/whl/cpu
+      - name: Clone UniMERNet source
+        run: |
+          git clone --depth 1 https://github.com/opendatalab/UniMERNet.git /tmp/UniMERNet
+      - name: Install pinned CPU-compatible dependencies
+        working-directory: /tmp/UniMERNet
+        run: |
+          printf "numpy==1.26.4\nmatplotlib==3.8.4\nopencv-python==4.10.0.84\ntorch==2.2.2+cpu\ntorchvision==0.17.2+cpu\n" > /tmp/constraints.txt
+          python -m pip install -c /tmp/constraints.txt .
+      - name: Download Apache-2.0 tiny checkpoint
+        run: |
+          git lfs install
+          git clone --depth 1 https://huggingface.co/wanderkid/unimernet_tiny /tmp/UniMERNet/models/unimernet_tiny
+          test -s /tmp/UniMERNet/models/unimernet_tiny/unimernet_tiny.pth
+      - name: Generate synthetic formula fixtures
+        run: |
+          python -m pip install Pillow==11.1.0 matplotlib==3.10.0
+          python phase4/scripts/generate_synthetic_formulas.py
+      - name: Configure tiny checkpoint for CPU
+        working-directory: /tmp/UniMERNet
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          source = Path("configs/demo.yaml").read_text(encoding="utf-8")
+          source = source.replace("./models/unimernet_base", "./models/unimernet_tiny")
+          source = source.replace("./models/unimernet_base/unimernet_base.pth", "./models/unimernet_tiny/unimernet_tiny.pth")
+          source = source.replace('device: "cuda"', 'device: "cpu"')
+          source = source.replace("distributed: True", "distributed: False")
+          Path("configs/demo_cpu.yaml").write_text(source, encoding="utf-8")
+          PY
+      - name: Run genuine model inference on CPU
+        working-directory: /tmp/UniMERNet
+        run: |
+          PYTHONPATH=/tmp/UniMERNet:$PYTHONPATH python "$GITHUB_WORKSPACE/phase4/scripts/run_unimernet_cpu_smoke.py" \
+            --manifest "$GITHUB_WORKSPACE/phase4/testdata/manifest.json" \
+            --config configs/demo_cpu.yaml \
+            --out "$GITHUB_WORKSPACE/phase4/reports/unimernet-tiny-cpu.json"
+      - name: Upload one-day inference report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4b-unimernet-tiny-cpu-report
+          path: phase4/reports/unimernet-tiny-cpu.json
+          if-no-files-found: warn
+          retention-days: 1
