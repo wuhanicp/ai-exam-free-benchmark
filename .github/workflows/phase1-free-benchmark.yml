@@ -42,7 +42,7 @@ jobs:
       - name: Install PaddlePaddle CPU and PaddleOCR
         run: |
           python -m pip install paddlepaddle==3.2.1
-          python -m pip install "paddleocr>=3.0,<4"
+          python -m pip install "paddleocr==3.8.0"
 
       - name: Run PaddleOCR on generated pages
         run: |
@@ -84,7 +84,7 @@ jobs:
             phase1/reports/**
             phase1/testdata/synthetic_junior_math_exam_v1.pdf
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 1
 
   mineru-cpu:
     name: MinerU Basic ONNX CPU
@@ -106,7 +106,7 @@ jobs:
         run: python phase1/scripts/generate_synthetic_exam.py --out phase1/testdata
 
       - name: Install MinerU
-        run: python -m pip install "mineru>=4.0,<5"
+        run: python -m pip install "mineru==4.5.6"
 
       - name: Run MinerU Basic with ONNX CPU
         env:
@@ -134,4 +134,4 @@ jobs:
             phase1/reports/**
             phase1/testdata/synthetic_junior_math_exam_v1.pdf
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 1
