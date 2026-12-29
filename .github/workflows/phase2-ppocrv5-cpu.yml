@@ -67,4 +67,4 @@ jobs:
             phase2/reports/**
             phase1/testdata/synthetic_junior_math_exam_v1.pdf
           if-no-files-found: warn
-          retention-days: 7
+          retention-days: 1
