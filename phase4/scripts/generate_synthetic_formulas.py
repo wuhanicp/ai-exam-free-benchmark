@@ -15,7 +15,7 @@ SAMPLES = [
  ("F005","Q3",r"\sqrt{49}=7","radical"),
  ("F006","Q3",r"2^3\times 2^2=2^5","exponent"),
  ("F007","Q4",r"y=2x-1","linear_equation"),
- ("F008","Q4",r"\begin{cases}x+y=5\\x-y=1\end{cases}","system"),
+ ("F008","Q4",r"x+y=5,\quad x-y=1","system"),
 ]
 
 def render_formula(latex, out):
