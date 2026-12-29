@@ -7,10 +7,9 @@ Phase 2 is deliberately split into three gates. Passing a software smoke test is
 ### Gate A — PP-OCRv5 CPU regression smoke test
 - Run PaddleOCR 3.x with explicit PP-OCRv5 server detection and recognition models.
 - Use the existing three-page synthetic printed exam only to validate model loading, API compatibility, CPU inference and report generation.
-- Compare its key-string recall with Phase 1, but do not label this a handwriting score.
 - Use only the public repository's standard GitHub-hosted `ubuntu-latest` CPU runner.
 
-**Result (2026-12-29): PASS.** Run #6 completed successfully. PP-OCRv5 3.8.0 server models loaded and ran on CPU. Key-string recall was 22/26 (84.62%) on the three synthetic printed pages; per-page recall was 87.5%, 70%, and 100%. Model initialization took 11.19 seconds and total inference took 23.99 seconds. The weakest page was the score-band/table page. See [Phase 2A results and dataset rights review](reports/phase2a-results-and-dataset-rights.md) and [workflow run](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52556672006).
+**Corrected result (2026-12-29): PASS.** [Run #7](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52571567003) completed successfully. PP-OCRv5 3.8.0 server models loaded and ran on CPU. Corrected key-string recall was 26/26 (100%) on the three synthetic printed pages. Model initialization took 11.895 seconds and total inference took 33.198 seconds. The earlier 84.62% result is superseded because its ground truth did not accurately match the source sample. See [corrected results and dataset rights review](reports/phase2a-results-and-dataset-rights.md).
 
 ### Gate B — genuine handwritten answer-sheet benchmark
 - Requires a legally usable, publicly downloadable dataset with clear terms for commercial use or a separately approved test license.
@@ -26,6 +25,7 @@ Phase 2 is deliberately split into three gates. Passing a software smoke test is
 - Use explicit question rubrics with criterion-level points, evidence spans and teacher override.
 - Measure agreement with adjudicated teacher scores (exact score agreement, mean absolute error, weighted kappa where appropriate) and false-positive/false-negative scoring errors.
 - AI scores remain suggestions until a teacher confirms them.
+- Phase 3 now contains the synthetic rubric schema and a metric harness; its fixture test is not an AI grader benchmark.
 
 ## Current candidate
 
@@ -36,12 +36,12 @@ PP-OCRv5 is the first handwriting-oriented candidate to test. The official docum
 - Public repository standard `ubuntu-latest` runner only.
 - CPU only; no GPU, larger runner, self-hosted machine, paid API, paid trial, auto-upgrade or metered cloud resource.
 - No repository secrets or API tokens.
-- Artifact retention: 7 days; reports are small and contain only synthetic data.
+- Artifacts are small and retained for 7 days in the current smoke tests.
 - If the free runner is unavailable, dependencies/models cannot be fetched, or any cost/upgrade prompt appears, stop and report. Do not switch to paid resources.
 
 ## Known limitations
 
-- Phase 2A runs the PP-OCRv5 model on the existing printed synthetic sample. It validates model/API execution, not handwriting accuracy.
+- Phase 2A runs PP-OCRv5 on the existing printed synthetic sample. It validates model/API execution, not handwriting accuracy.
 - No authentic handwriting benchmark has been executed yet.
 - A synthetic handwriting font or image distortion is only a proxy and must never be reported as a real handwriting benchmark.
 - Math scoring requires a separately validated rubric and teacher-adjudicated reference scores; OCR key-string recall cannot validate grading.
