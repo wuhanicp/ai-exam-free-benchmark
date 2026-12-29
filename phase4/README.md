@@ -8,7 +8,7 @@ Phase 4 separates formula recognition from general page OCR. Finding characters 
 
 The generator creates eight formula crops across quadratic, factorization, fraction, radical, exponent, linear-equation and system types, plus one composite answer page. The manifest records formula ID, question ID, formula type, LaTeX, crop path, page ID and bounding box.
 
-The validator checks files, annotations, page bounds, duplicate IDs and metric implementations (Levenshtein distance, normalized edit similarity and box IoU).
+The manifest also contains four synthetic question-region boxes. The validator checks that every formula crop center belongs to exactly one question region and that the region's question ID matches the formula annotation. It also checks files, page bounds, duplicate IDs and metric implementations (Levenshtein distance, normalized edit similarity and box IoU).
 
 **This is only a pipeline/annotation smoke test.** It does not run an OCR model, test handwriting or establish recognition accuracy. The generated boxes are derived from the same synthetic rendering process and are not independent ground truth.
 
