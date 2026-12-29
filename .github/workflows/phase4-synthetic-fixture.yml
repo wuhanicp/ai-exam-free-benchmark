@@ -1,0 +1,45 @@
+name: Phase 4A Synthetic Formula Fixture
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "phase4/**"
+      - ".github/workflows/phase4-synthetic-fixture.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase4-synthetic-fixture-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  synthetic-fixture:
+    name: Generate and validate synthetic formula fixtures (CPU)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned fixture dependencies
+        run: python -m pip install Pillow==11.1.0 matplotlib==3.10.0
+      - name: Generate synthetic formula crops and answer page
+        run: python phase4/scripts/generate_synthetic_formulas.py
+      - name: Validate fixture annotations and metric self-tests
+        run: python phase4/scripts/evaluate_formula_fixture.py
+      - name: Upload short-lived fixture report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4-synthetic-formula-fixture
+          path: |
+            phase4/testdata/manifest.json
+            phase4/reports/fixture-validation.json
+          if-no-files-found: warn
+          retention-days: 1
