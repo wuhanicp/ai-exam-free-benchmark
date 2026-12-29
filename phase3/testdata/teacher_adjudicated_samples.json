@@ -50,7 +50,7 @@
       "suggested_score": 2,
       "evidence": "Writes (x - 3)², which is not equivalent to x² - 9.",
       "criterion_scores": [
-        1,
+        0,
         0
       ]
     },
