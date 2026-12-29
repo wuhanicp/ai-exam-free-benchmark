@@ -2,9 +2,25 @@
 
 ## Purpose
 
-Phase 4 separates formula recognition from general page OCR. A page OCR engine finding the characters in a formula does not prove that it has reconstructed the mathematical expression correctly.
+Phase 4 separates formula recognition from general page OCR. Finding characters in a formula does not prove that mathematical structure was reconstructed correctly.
 
-No external dataset or model weights are downloaded in this planning phase.
+## Phase 4A — synthetic printed formula fixture
+
+The generator creates eight formula crops across quadratic, factorization, fraction, radical, exponent, linear-equation and system types, plus one composite answer page. The manifest records formula ID, question ID, formula type, LaTeX, crop path, page ID and bounding box.
+
+The validator checks files, annotations, page bounds, duplicate IDs and metric implementations (Levenshtein distance, normalized edit similarity and box IoU).
+
+**This is only a pipeline/annotation smoke test.** It does not run an OCR model, test handwriting or establish recognition accuracy. The generated boxes are derived from the same synthetic rendering process and are not independent ground truth.
+
+Run locally (Python, Pillow and Matplotlib required):
+
+~~~bash
+python -m pip install pillow matplotlib
+python phase4/scripts/generate_synthetic_formulas.py
+python phase4/scripts/evaluate_formula_fixture.py
+~~~
+
+No external dataset or model weights are downloaded in this phase.
 
 ## Candidate technical component
 
