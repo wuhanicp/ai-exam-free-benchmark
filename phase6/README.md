@@ -22,3 +22,7 @@ This does not establish robustness under real glare, shadows, blur, folds, rotat
 
 ## Zero-cost boundary
 GitHub-hosted standard ubuntu-latest CPU runner only. Pinned open-source Python dependencies, synthetic images, no paid APIs, no GPU, no credentials, no third-party private endpoints. Artifacts retained for one day.
+
+## CI execution
+
+This benchmark is executed by the Phase 6 workflow on the standard GitHub-hosted CPU runner. A workflow cancelled by a later repository push is not counted as a test result; use the latest non-cancelled run as the acceptance record.
