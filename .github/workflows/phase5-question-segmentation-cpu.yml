@@ -1,10 +1,5 @@
 name: Phase 5 Question-Level Exam Segmentation CPU Benchmark
 on:
-  push:
-    branches: [main]
-    paths:
-      - "phase5/**"
-      - ".github/workflows/phase5-question-segmentation-cpu.yml"
   workflow_dispatch:
 permissions:
   contents: read
