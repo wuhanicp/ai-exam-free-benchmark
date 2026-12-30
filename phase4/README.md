@@ -63,6 +63,20 @@ For full answer pages:
 - Keep text OCR, formula OCR, mathematical interpretation and scoring as separate metrics.
 - Require teacher review for ambiguous symbols, overwritten work, nonstandard notation and proof/geometry reasoning.
 
+## Phase 4B — UniMERNet tiny genuine CPU inference
+
+- Run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52582091961
+- Status: success; all workflow steps completed, including model load and inference.
+- Model: `wanderkid/unimernet_tiny`, CPU-only PyTorch 2.2.2.
+- Dataset: the eight synthetic printed formula crops from Phase 4A; no handwriting samples.
+- Exact LaTeX match after whitespace normalization: **3/8 (37.5%)**.
+- Mean per-crop inference time: **0.4106 seconds**.
+- Report artifact: `phase4b-unimernet-tiny-cpu-report`, 907 bytes, one-day retention.
+
+The three exact matches were factorization, linear equation and a two-equation system. The other five outputs show that strict string-level matching is sensitive to LaTeX formatting and, in some cases, structural differences (for example fraction wrappers and radical contents). Character edit similarity is only a secondary diagnostic. The current normalizer removes whitespace and a small set of LaTeX spacing commands; it is **not** a mathematical-equivalence evaluator or the official CDM metric. Do not interpret 37.5% as the model's general formula-recognition accuracy.
+
+The model and inference code are now proven to execute on a standard CPU runner. Before any product integration, the next evaluation should adopt the upstream CDM metric and a larger, independently authored and rights-cleared test set. The upstream CDM implementation currently documents dependencies including Node.js, ImageMagick 7 and TeX Live; its full environment is materially heavier than this smoke test, so no CDM installation has been attempted on the standard runner.
+
 ## Zero-cost execution policy
 
 - First use the existing public standard GitHub-hosted CPU runner.
@@ -72,4 +86,7 @@ For full answer pages:
 
 ## Status
 
-Planning and rights screening only. No UniMERNet model inference, handwritten dataset download or genuine handwriting benchmark has been performed.
+- Phase 4A synthetic fixture generation and annotation validation: passed.
+- Phase 4B UniMERNet tiny CPU inference: passed; 3/8 strict normalized exact matches on synthetic printed formulas.
+- No handwritten dataset download or genuine handwriting benchmark has been performed.
+- Formula recognition is not yet approved for production integration; further evaluation and teacher-review safeguards are required.
