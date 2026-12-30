@@ -51,3 +51,13 @@ This phase tests an upstream pretrained document rectification model instead of 
 - Synthetic data only, standard GitHub-hosted CPU runner, no paid API/GPU/secrets.
 - DocRes is held from execution until its externally hosted checkpoint terms and old CUDA-era dependency stack are resolved; code MIT alone is not treated as proof of checkpoint rights.
 - This test does not prove robust real-world scanning or handwriting recognition.
+
+
+## Verified UVDoc CPU result
+
+- Successful run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52693438230
+- UVDoc model initialization: 25.417 s; pure model inference: 1.242 s; saving output image: 0.102 s.
+- One synthetic perspective page was visibly rectified.
+- OCR CER stayed 0.3625 before/after; key-phrase recall stayed 4/4 before/after. The printed sample was too easy for the OCR engine, so this does not prove OCR gains or lack of gains.
+- The report artifact now contains only a 280 KB rectified image plus a small JSON report. The earlier 234 MB expanded pixel-array JSON was removed.
+- No real student sheets or handwriting were tested.
