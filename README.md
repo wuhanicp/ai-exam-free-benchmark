@@ -20,8 +20,10 @@
 | Phase 4A | 32 个合成印刷体公式 crop、8 个题目区域、32/32 题目关联检查与指标自测 | CPU CI 通过 |
 | Phase 4B | UniMERNet tiny 真正 CPU 推理 | 32 条扩展样本推理成功；严格 LaTeX 匹配 11/32（34.38%）；格式归一化匹配 31/32（96.88%）；均值 0.4146 秒/公式 |
 
-| Phase 5 | PaddleOCR 3.8.0 + PP-DocLayoutV3 CPU；12页合成中文试卷，题目级切分 | 双栏编号与匹配逻辑修正后复测中；以最新 Actions 报告为准 |
-| Phase 6 | OpenCV 透视矫正 + 结构化题目对象契约 | 新增独立合成测试，验证相机图像几何校正与题目字段分离 |
+| Phase 5 | PaddleOCR 3.8.0 PP-DocLayoutV3/V4 + OCR 题号切分；12页合成中文试卷 | 首轮布局模型 CPU 推理成功，但题目切分指标为 0；正在修复题号漏检并复测 |
+| Phase 6 | OpenCV 基础预处理 + PaddleOCR 官方 UVDoc CPU 矫正 + 结构化题目对象契约 | UVDoc 首轮 CPU 推理成功；单例合成 OCR CER 未改善，已拆分模型耗时并修正大 JSON 产物 |
+| Phase 7 | OpenVINO Open Model Zoo 中文手写识别模型 CPU 推理 | 模型加载与 CTC 解码通过；两条印刷合成文本准确，不代表真实手写准确率 |
+| Phase 8 | SciPy Hungarian 全局匹配 + 标准答案/rubric 引用检查 | 3个合成场景、9组匹配，Precision/Recall/F1 均 1.0；不是实际答卷识别结果 |
 
 ## 重要限制
 
@@ -41,6 +43,8 @@
 - [Phase 6 — 相机图像预处理与题目对象结构测试](phase6/README.md)
 - [Phase 6 CPU workflow](.github/workflows/phase6-camera-question-contract.yml)
 - [Phase 6B UVDoc upstream CPU workflow](.github/workflows/phase6-uvdoc-cpu.yml)
+- [Phase 7A OpenVINO Chinese handwriting OCR CPU workflow](.github/workflows/phase7-openvino-handwriting-cpu.yml)
+- [Phase 8A question-answer-rubric association CPU workflow](.github/workflows/phase8-association-cpu.yml)
 - [Phase 5B PP-DocLayout V3/V4 comparison workflow](.github/workflows/phase5-ppdoclayoutv4-cpu.yml)
 - [小猿 AI 公开逆向项目技术审查报告](docs/xiaoyuan-ai-public-reverse-engineering-review-2026-12-30.md)
 - [Phase 5–8 GitHub 成熟开源组件审查报告](docs/github-open-source-component-audit-2026-12-30.md)
