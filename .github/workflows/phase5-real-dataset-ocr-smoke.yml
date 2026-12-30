@@ -1,5 +1,10 @@
 name: Phase 5 Internal Vision LLM Exam Reading Benchmark
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/phase5-real-dataset-ocr-smoke.yml"
+      - "phase5/scripts/prepare_exam_vision_dataset.py"
   workflow_dispatch:
     inputs:
       run_live_api:
