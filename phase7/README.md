@@ -20,3 +20,11 @@
 - The model is line-level, not full answer-sheet recognition.
 - Dataset rights for SCUT-EPT are separate from the model license; no SCUT-EPT images are downloaded or redistributed.
 - No paid services, GPU, secrets, student data or external dataset are used.
+
+
+## Verified CPU smoke result
+
+- Successful run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52693491684
+- 17,321,072-byte FP16-INT8 weights; CPU inference; 4,058 character vocabulary.
+- Two synthetic machine-rendered Chinese lines were decoded exactly; mean inference 0.149 s per line.
+- This is not real handwriting accuracy and must not be interpreted as such.
