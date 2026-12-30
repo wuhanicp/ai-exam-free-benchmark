@@ -41,6 +41,7 @@
 - [Phase 6 — 相机图像预处理与题目对象结构测试](phase6/README.md)
 - [Phase 6 CPU workflow](.github/workflows/phase6-camera-question-contract.yml)
 - [小猿 AI 公开逆向项目技术审查报告](docs/xiaoyuan-ai-public-reverse-engineering-review-2026-12-30.md)
+- [Phase 5–8 GitHub 成熟开源组件审查报告](docs/github-open-source-component-audit-2026-12-30.md)
 - [Phase 4A synthetic fixture workflow](.github/workflows/phase4-synthetic-fixture.yml)
 - [Phase 4A successful CPU run](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52581692506)
 - [Phase 4B initial UniMERNet tiny CPU inference success](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52582091961)
