@@ -189,3 +189,9 @@ No reviewed repository met all of: mature upstream, reproducible offline CPU inf
 - Phase 6 UVDoc after removing pixel-array JSON serialization: run 52693438230, in progress at last status check.
 - Phase 5 updated question segmentation and V3/V4 comparison: runs 52693822039 and 52693821975, pending/queued at last status check.
 - Phase 8 harness remains green; no production merge has been made.
+
+### Latest Phase 5 correction and active reruns
+- Further raw OCR inspection found marker (1) is detected but marker (7) can be emitted as 7), and the prior regex required an opening parenthesis. The marker cutoff also excluded question markers near the top of a page.
+- Final correction commit: 94ffd2aea97394dda17ff4de4acdf9fbcf9a0533. Parent marker regex now tolerates a missing opening parenthesis; OCR y cutoff is 70 px; the sequence matcher allows a bounded forward skip for missed earlier markers while rejecting subquestion numbering lower than the next expected parent number.
+- New runs: Phase 5 segmentation 52693992125 and V3/V4 comparison 52693992113. Both had generated fixtures successfully; CPU dependency installation was still in progress at last check.
+- Phase 6 clean UVDoc rerun 52693438230 completed/success. It now reports model init 25.417 s, pure inference 1.242 s, image save 0.102 s; report artifact contains only a small JSON and a ~280 KB output image.
