@@ -18,7 +18,7 @@
 | Phase 2A | PP-OCRv5 Server 检测与识别模型 CPU 推理 | 26/26 关键字符串 |
 | Phase 3 | 五类数学评分细则、10 份合成样本、评分指标与rubric一致性检查 | 框架测试通过；不是 AI 阅卷准确率 |
 | Phase 4A | 32 个合成印刷体公式 crop、8 个题目区域、32/32 题目关联检查与指标自测 | CPU CI 通过 |
-| Phase 4B | UniMERNet tiny 真正 CPU 推理 | 32 条扩展样本推理成功；严格 LaTeX 匹配 11/32（34.38%），平均字符编辑相似度 81.09%，均值 0.8331 秒/公式 |
+| Phase 4B | UniMERNet tiny 真正 CPU 推理 | 32 条扩展样本推理成功；严格 LaTeX 匹配 11/32（34.38%）；格式归一化匹配 31/32（96.88%）；均值 0.4146 秒/公式 |
 
 ## 重要限制
 
@@ -37,7 +37,7 @@
 - [Phase 4A successful CPU run](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52581692506)
 - [Phase 4B initial UniMERNet tiny CPU inference success](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52582091961)
 - [Phase 4A expanded 32-formula validation success](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52686993483)
-- [Phase 4B expanded 32-formula inference regression](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52686993439)
+- [Phase 4B final 32-formula CPU inference + LaTeX normalization regression](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52687876473)
 - [手写数学数据集许可审查](docs/handwritten-math-dataset-rights-review-2026-12-30.md)
 - [零费用云端执行政策](docs/free-cloud-execution-policy.md)
 
