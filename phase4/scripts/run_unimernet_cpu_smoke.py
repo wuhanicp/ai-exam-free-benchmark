@@ -74,6 +74,16 @@ def main():
         })
         print(f'{item["formula_id"]}: {elapsed:.3f}s; exact={rows[-1]["exact_match_normalized"]}')
 
+    by_type = {}
+    for row in rows:
+        bucket = by_type.setdefault(row["formula_type"], {"count": 0, "exact_match_count": 0, "mean_edit_similarity": 0.0})
+        bucket["count"] += 1
+        bucket["exact_match_count"] += int(row["exact_match_normalized"])
+        bucket["mean_edit_similarity"] += row["normalized_edit_similarity"]
+    for bucket in by_type.values():
+        bucket["exact_match_rate"] = round(bucket["exact_match_count"] / bucket["count"], 6)
+        bucket["mean_edit_similarity"] = round(bucket["mean_edit_similarity"] / bucket["count"], 6)
+
     report = {
         "status": "completed",
         "model": "UniMERNet tiny",
@@ -82,7 +92,9 @@ def main():
         "sample_count": len(rows),
         "normalized_exact_match_count": sum(r["exact_match_normalized"] for r in rows),
         "normalized_exact_match_rate": round(sum(r["exact_match_normalized"] for r in rows) / max(len(rows), 1), 6),
+        "mean_normalized_edit_similarity": round(sum(r["normalized_edit_similarity"] for r in rows) / max(len(rows), 1), 6),
         "mean_inference_seconds": round(sum(r["inference_seconds"] for r in rows) / max(len(rows), 1), 4),
+        "by_formula_type": by_type,
         "dataset_kind": data["dataset_kind"],
         "synthetic_only": True,
         "handwriting_evaluated": False,
