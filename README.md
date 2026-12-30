@@ -20,7 +20,8 @@
 | Phase 4A | 32 个合成印刷体公式 crop、8 个题目区域、32/32 题目关联检查与指标自测 | CPU CI 通过 |
 | Phase 4B | UniMERNet tiny 真正 CPU 推理 | 32 条扩展样本推理成功；严格 LaTeX 匹配 11/32（34.38%）；格式归一化匹配 31/32（96.88%）；均值 0.4146 秒/公式 |
 
-| Phase 5 | PaddleOCR 3.8.0 + PP-DocLayoutV3 CPU；12页合成中文试卷，题目级切分 | 正在验证；结果以 Actions 报告为准 |
+| Phase 5 | PaddleOCR 3.8.0 + PP-DocLayoutV3 CPU；12页合成中文试卷，题目级切分 | 双栏编号与匹配逻辑修正后复测中；以最新 Actions 报告为准 |
+| Phase 6 | OpenCV 透视矫正 + 结构化题目对象契约 | 新增独立合成测试，验证相机图像几何校正与题目字段分离 |
 
 ## 重要限制
 
@@ -37,6 +38,9 @@
 - [Phase 4 — 数学公式识别与答题区域匹配计划](phase4/README.md)
 - [Phase 5 — 题目级试卷切分验证](phase5/README.md)
 - [Phase 5 CPU workflow](.github/workflows/phase5-question-segmentation-cpu.yml)
+- [Phase 6 — 相机图像预处理与题目对象结构测试](phase6/README.md)
+- [Phase 6 CPU workflow](.github/workflows/phase6-camera-question-contract.yml)
+- [小猿 AI 公开逆向项目技术审查报告](docs/xiaoyuan-ai-public-reverse-engineering-review-2026-12-30.md)
 - [Phase 4A synthetic fixture workflow](.github/workflows/phase4-synthetic-fixture.yml)
 - [Phase 4A successful CPU run](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52581692506)
 - [Phase 4B initial UniMERNet tiny CPU inference success](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52582091961)
