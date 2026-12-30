@@ -93,3 +93,5 @@ def main():
   raise SystemExit("Synthetic association regression failed")
 
 if __name__=="__main__":main()
+
+# CI regression trigger: the assignment implementation remains SciPy's upstream solver.
