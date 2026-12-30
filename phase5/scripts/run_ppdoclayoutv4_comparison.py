@@ -56,16 +56,16 @@ def infer_columns(lines,width):
 def build_groups(lines,width,height,expected):
  columns=infer_columns(lines,width); preds=[]; candidates=[]
  for col,(left,right) in enumerate(columns):
-  selected=[l for l in lines if left <= (l["bbox"][0]+l["bbox"][2])/2 <= right and l["bbox"][1]>150]
+  selected=[l for l in lines if left <= (l["bbox"][0]+l["bbox"][2])/2 <= right and l["bbox"][1]>70]
   selected.sort(key=lambda l:(l["bbox"][1],l["bbox"][0]))
   active=None
   for line in selected:
    match=PARENT_START.match(line["text"])
    number=int(match.group(1)) if match else None
    if number is not None:candidates.append(number)
-   if number==expected:
+   if number is not None and expected <= number <= expected+5:
     active={"number":number,"lines":[line],"column":col,"bounds":[left,right]}
-    preds.append(active);expected+=1
+    preds.append(active);expected=number+1
    elif active is not None:active["lines"].append(line)
  for item in preds:
   boxes=[x["bbox"] for x in item["lines"]]
