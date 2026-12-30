@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
-OUT=Path("phase5/testdata"); W,H=1600,2200
+OUT=Path("phase5/testdata"); W,H=1600,2600
 FONT_PATH="/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 def main():
  OUT.mkdir(parents=True,exist_ok=True)
