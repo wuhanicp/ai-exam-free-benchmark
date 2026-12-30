@@ -1,6 +1,7 @@
 name: YOLO26s zero-shot question-region baseline
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - "phase5/scripts/run_yolo26s_zeroshot_baseline.py"
