@@ -49,7 +49,10 @@ def main():
         path=mp.parent/page["image"]; ocr_lines=[]; layout_boxes=[]
         for r in ocr.predict(input=str(path)): ocr_lines.extend(extract_ocr(r))
         for r in layout.predict(str(path),batch_size=1,layout_nms=True): layout_boxes.extend(extract_layout(r))
-        ocr_lines.sort(key=lambda r:(round(r["bbox"][1]/18),r["bbox"][0]))
+        if page["layout"]=="double":
+            ocr_lines.sort(key=lambda r:(0 if (r["bbox"][0]+r["bbox"][2])/2 < page["width"]/2 else 1,r["bbox"][1],r["bbox"][0]))
+        else:
+            ocr_lines.sort(key=lambda r:(r["bbox"][1],r["bbox"][0]))
         groups=[]; active=None
         for line in ocr_lines:
             m=QSTART.match(line["text"])
