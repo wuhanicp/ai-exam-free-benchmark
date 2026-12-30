@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: phase5-question-segmentation-\${{ github.ref }}
+  group: phase5-question-segmentation-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   question-segmentation:
