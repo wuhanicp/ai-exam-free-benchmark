@@ -1,0 +1,38 @@
+name: Phase 5 Real Chinese Exam OCR Smoke Test (CPU)
+on:
+  push:
+    branches: [main]
+    paths:
+      - "phase5/scripts/run_real_dataset_ocr_smoke.py"
+      - ".github/workflows/phase5-real-dataset-ocr-smoke.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phase5-real-dataset-ocr-smoke
+  cancel-in-progress: true
+jobs:
+  ocr-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned CPU-only OCR dependencies
+        run: |
+          python -m pip install paddlepaddle==3.2.1
+          python -m pip install paddleocr==3.8.0 pandas==2.2.3 pyarrow==19.0.1 pillow==11.1.0 requests==2.32.3
+      - name: Download public test split temporarily and run 12-page OCR smoke test
+        env:
+          PADDLE_PDX_MODEL_SOURCE: BOS
+        run: python phase5/scripts/run_real_dataset_ocr_smoke.py
+      - name: Upload metrics only (no images or recognized text)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5-real-dataset-ocr-metrics
+          path: phase5/reports/real-dataset-ocr-smoke.json
+          if-no-files-found: warn
+          retention-days: 1
