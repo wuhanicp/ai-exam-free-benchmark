@@ -35,15 +35,17 @@ def strip_outer_braces(value):
 def format_norm_latex(value):
     """Conservative formatting normalization; not mathematical equivalence."""
     value = norm_latex(value)
-    for command in (r"\textstyle", r"\displaystyle", r"\,", r"\!", r"\:", r"\;", r"\quad", r"\qquad", r"\enspace"):
+    for command in (r"\textstyle", r"\displaystyle", r"\,", r"\!", r"\:", r"\;", r"\quad", r"\qquad", r"\enspace", r"\ "):
         value = value.replace(command, "")
     value = re.sub(r"\\begin\{array\}\{[lcr]+\}(.*?)\\end\{array\}", r"\1", value)
-    # Drop only redundant grouping braces around a complete simple fraction.
-    fraction = re.compile(r"\{(\\frac\{[^{}]*\}\{[^{}]*\})\}")
+    # Drop only redundant grouping braces around a complete fraction or radical atom.
+    fraction = re.compile(r"\{(\\frac\{(?:[^{}]|\{[^{}]*\})*\}\{(?:[^{}]|\{[^{}]*\})*\})\}")
+    radical = re.compile(r"\{(\\sqrt\{(?:[^{}]|\{[^{}]*\})*\})\}")
     previous = None
     while previous != value:
         previous = value
         value = fraction.sub(r"\1", value)
+        value = radical.sub(r"\1", value)
     value = strip_outer_braces(value)
     # LaTeX treats a single unbraced exponent token and its braced form alike.
     value = re.sub(r"\^([A-Za-z0-9])", r"^{\1}", value)
@@ -56,6 +58,9 @@ def validate_normalizer():
         (r"\textstyle { {\frac { 3 } { 4 } } }", r"\frac{3}{4}"),
         (r"\begin{array} { r } { S = \frac { 1 } { 2 } b h } \end{array}", r"S=\frac{1}{2}bh"),
         (r"\, a ^ { 2 } + b ^ { 2 } = c ^ { 2 }", r"a^2+b^2=c^2"),
+        (r"{ \sqrt { 49 } }", r"\sqrt{49}"),
+        (r"{ \frac { 2 ^ { 4 } } { 2 ^ { 2 } } }", r"\frac{2^4}{2^2}"),
+        (r"{ \sqrt { 2 \  } }", r"\sqrt{2}"),
     ]
     for actual, expected in cases:
         if format_norm_latex(actual) != format_norm_latex(expected):
