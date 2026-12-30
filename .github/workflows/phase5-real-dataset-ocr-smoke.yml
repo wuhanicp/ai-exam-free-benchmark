@@ -28,6 +28,9 @@ jobs:
           repository: wuhanicp/moge-k12
           ref: codex/p0-p1-core-engine-hardening
           path: moge-k12
+          sparse-checkout: |
+            本地复原站/server
+          sparse-checkout-cone-mode: true
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -42,6 +45,10 @@ jobs:
       - name: Run internal vision adapter unit tests (no API requests)
         working-directory: moge-k12/本地复原站/server
         run: node --test test/exam-vision-benchmark.test.js
+      - name: Install server dependencies for live model call
+        if: inputs.run_live_api
+        working-directory: moge-k12/本地复原站/server
+        run: npm ci
       - name: Run real vision LLM benchmark through moge-k12 internal API
         if: inputs.run_live_api
         working-directory: moge-k12/本地复原站/server
