@@ -8,7 +8,7 @@ from pathlib import Path
 
 from paddleocr import PaddleOCR, LayoutDetection
 
-QUESTION_START = re.compile(r"^\\s*[（(]?\\s*(\\d{1,3})\\s*[）).、．]")
+QUESTION_START = re.compile(r"^\s*[(（]?\s*(\d{1,3})\s*[)）.、．]")
 
 
 def as_dict(value):
@@ -72,58 +72,61 @@ def intersection_over_union(first, second):
     return intersection / max(area_first + area_second - intersection, 1)
 
 
-def column_bounds(page, column):
-    columns = 1 if page["layout"] == "single" else 2
-    column_width = (page["width"] - 220) // columns
-    x = 90 + column * (column_width + 40)
-    return [x - 8, min(x + column_width - 15, page["width"] - 40)]
+def infer_columns(lines, width):
+    """Infer column gutters from OCR geometry; never read ground-truth layout."""
+    centers = []
+    for line in lines:
+        x1, y1, x2, y2 = line["bbox"]
+        if x2 - x1 < width * 0.72 and y1 > 70:
+            centers.append((x1 + x2) / 2)
+    centers.sort()
+    if len(centers) < 6:
+        return [(0.0, float(width))]
+    gaps = [(centers[i + 1] - centers[i], i) for i in range(len(centers) - 1)]
+    gap, index = max(gaps, default=(0.0, 0))
+    if gap < width * 0.18:
+        return [(0.0, float(width))]
+    split = (centers[index] + centers[index + 1]) / 2
+    return [(0.0, split), (split, float(width))]
 
 
 def build_question_groups(lines, page, expected_number):
-    """Group within each column so OCR lines cannot leak across the gutter."""
-    columns = 1 if page["layout"] == "single" else 2
+    """Group OCR lines by inferred columns and parent markers, independent of GT layout."""
+    columns = infer_columns(lines, page["width"])
     predictions = []
     all_candidates = []
 
-    for column in range(columns):
-        left, right = column_bounds(page, column)
+    for column, (left, right) in enumerate(columns):
         column_lines = [
             line for line in lines
             if left <= (line["bbox"][0] + line["bbox"][2]) / 2 <= right
+            and line["bbox"][1] > 70
         ]
         column_lines.sort(key=lambda line: (line["bbox"][1], line["bbox"][0]))
-
         active = None
-        groups = []
         for line in column_lines:
             match = QUESTION_START.match(line["text"])
             number = int(match.group(1)) if match else None
             if number is not None:
                 all_candidates.append(number)
-            # The synthetic benchmark uses a continuous parent-question sequence.
-            # Subquestion markers such as （1）/（2） are therefore not accepted
-            # unless they equal the next expected parent question number.
-            if number == expected_number:
-                active = {"number": number, "lines": [line], "column": column}
-                groups.append(active)
-                expected_number += 1
+            if number is not None and expected_number <= number <= expected_number + 5:
+                active = {"number": number, "lines": [line], "column": column,
+                          "bounds": [left, right]}
+                predictions.append(active)
+                expected_number = number + 1
             elif active is not None:
                 active["lines"].append(line)
 
-        for group in groups:
-            boxes = [line["bbox"] for line in group["lines"]]
-            x_left, x_right = column_bounds(page, group["column"])
-            predictions.append({
-                "number": group["number"],
-                "column": group["column"],
-                "bbox": [
-                    x_left,
-                    max(0, min(box[1] for box in boxes) - 8),
-                    x_right,
-                    min(page["height"], max(box[3] for box in boxes) + 20),
-                ],
-                "line_count": len(boxes),
-            })
+    for group in predictions:
+        boxes = [line["bbox"] for line in group["lines"]]
+        left, right = group["bounds"]
+        group["bbox"] = [
+            max(0.0, left),
+            max(0.0, min(box[1] for box in boxes) - 8),
+            min(float(page["width"]), right),
+            min(float(page["height"]), max(box[3] for box in boxes) + 24),
+        ]
+        group["line_count"] = len(boxes)
 
     predictions.sort(key=lambda item: item["number"])
     return predictions, expected_number, all_candidates
@@ -195,7 +198,7 @@ def main():
 
         report["pages"].append({
             "page_id": page["page_id"],
-            "layout": page["layout"],
+            "inferred_column_count": len(infer_columns(ocr_lines, page["width"])),
             "gt_question_count": len(page["questions"]),
             "ocr_line_count": len(ocr_lines),
             "layout_element_count": len(layout_boxes),
@@ -237,10 +240,10 @@ def main():
         "elapsed_seconds": round(time.perf_counter() - started, 2),
         "limitations": [
             "Synthetic printed pages only; no handwriting or camera-captured pages.",
-            "Parent question numbering is evaluated on a synthetic continuous sequence; real papers need robust numbering and hierarchy inference.",
+            "Parent question numbering is evaluated on a synthetic continuous sequence; section resets and hierarchy require dedicated tests.",
             "PP-DocLayoutV3 detects generic document elements, not logical question IDs.",
             "Synthetic generator labels are not independent real-world annotations.",
-            "Cross-page question stitching is not tested.",
+            "Cross-page question stitching is not tested; current predictions are page-local.",
         ],
     })
 
