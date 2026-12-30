@@ -40,6 +40,8 @@
 - [Phase 5 CPU workflow](.github/workflows/phase5-question-segmentation-cpu.yml)
 - [Phase 6 — 相机图像预处理与题目对象结构测试](phase6/README.md)
 - [Phase 6 CPU workflow](.github/workflows/phase6-camera-question-contract.yml)
+- [Phase 6B UVDoc upstream CPU workflow](.github/workflows/phase6-uvdoc-cpu.yml)
+- [Phase 5B PP-DocLayout V3/V4 comparison workflow](.github/workflows/phase5-ppdoclayoutv4-cpu.yml)
 - [小猿 AI 公开逆向项目技术审查报告](docs/xiaoyuan-ai-public-reverse-engineering-review-2026-12-30.md)
 - [Phase 5–8 GitHub 成熟开源组件审查报告](docs/github-open-source-component-audit-2026-12-30.md)
 - [Phase 4A synthetic fixture workflow](.github/workflows/phase4-synthetic-fixture.yml)
