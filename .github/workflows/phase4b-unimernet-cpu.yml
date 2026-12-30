@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "phase4/scripts/run_unimernet_cpu_smoke.py"
+      - "phase4/scripts/generate_synthetic_formulas.py"
       - ".github/workflows/phase4b-unimernet-cpu.yml"
   workflow_dispatch:
 
