@@ -17,7 +17,8 @@
 | Phase 1 | PaddleOCR 3.8.0、MinerU 4.5.6 Basic ONNX CPU；三页合成印刷体试卷 | 两者均 26/26 关键字符串 |
 | Phase 2A | PP-OCRv5 Server 检测与识别模型 CPU 推理 | 26/26 关键字符串 |
 | Phase 3 | 五类数学评分细则、10 份合成样本、评分指标与rubric一致性检查 | 框架测试通过；不是 AI 阅卷准确率 |
-| Phase 4A | 8 个合成印刷体公式 crop、4 个题目区域、题目关联检查与指标自测 | CPU CI 通过；不代表公式识别准确率 |
+| Phase 4A | 8 个合成印刷体公式 crop、4 个题目区域、题目关联检查与指标自测 | CPU CI 通过 |
+| Phase 4B | UniMERNet tiny 真正 CPU 推理，8 个合成公式 | 推理成功；严格规范化 LaTeX 完全匹配 3/8（37.5%），均值 0.4106 秒/公式；不代表真实手写准确率 |
 
 ## 重要限制
 
@@ -34,6 +35,7 @@
 - [Phase 4 — 数学公式识别与答题区域匹配计划](phase4/README.md)
 - [Phase 4A synthetic fixture workflow](.github/workflows/phase4-synthetic-fixture.yml)
 - [Phase 4A successful CPU run](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52581692506)
+- [Phase 4B UniMERNet tiny CPU inference success](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52582091961)
 - [手写数学数据集许可审查](docs/handwritten-math-dataset-rights-review-2026-12-30.md)
 - [零费用云端执行政策](docs/free-cloud-execution-policy.md)
 
