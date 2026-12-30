@@ -83,17 +83,21 @@ def main():
  photo=DATA/"uvdoc_perspective_photo.png"
  make_flat(flat); make_perspective(flat,photo)
  expected="".join(QUESTIONS)
- started=time.perf_counter()
+ init_started=time.perf_counter()
  model=TextImageUnwarping(model_name="UVDoc",device="cpu")
+ init_seconds=time.perf_counter()-init_started
+ infer_started=time.perf_counter()
  outputs=list(model.predict(input=str(photo),batch_size=1))
+ inference_seconds=time.perf_counter()-infer_started
  if not outputs: raise RuntimeError("UVDoc returned no inference result")
+ save_started=time.perf_counter()
  for result in outputs:
   result.save_to_img(save_path=str(OUT))
-  result.save_to_json(save_path=str(OUT))
+ save_seconds=time.perf_counter()-save_started
  images=sorted([p for p in OUT.rglob("*") if p.suffix.lower() in {".png",".jpg",".jpeg",".webp"}])
  if not images: raise RuntimeError("UVDoc did not save a rectified image")
  rectified=images[0]
- elapsed=time.perf_counter()-started
+ elapsed=init_seconds+inference_seconds+save_seconds
  ocr=PaddleOCR(lang="ch",device="cpu")
  raw_text,raw_lines=ocr_text(ocr,photo)
  fixed_text,fixed_lines=ocr_text(ocr,rectified)
@@ -106,7 +110,10 @@ def main():
   "upstream":{"project":"PaddlePaddle/PaddleOCR","model":"UVDoc","package_version":"3.8.0","weights_license":"Apache-2.0","device":"CPU"},
   "input":{"path":str(photo),"width":CW,"height":CH},
   "output":{"path":str(rectified),"width":int(image.shape[1]),"height":int(image.shape[0])},
-  "performance":{"uvdoc_inference_and_save_seconds":round(elapsed,3)},
+  "performance":{"model_initialization_seconds":round(init_seconds,3),
+   "model_inference_seconds":round(inference_seconds,3),
+   "image_save_seconds":round(save_seconds,3),
+   "total_model_and_output_seconds":round(elapsed,3)},
   "downstream_ocr":{
    "reference_character_count":len(expected),
    "distorted_character_error_rate":round(cer(expected,raw_text),4),
