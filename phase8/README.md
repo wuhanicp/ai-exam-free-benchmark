@@ -17,3 +17,12 @@
 - This validates deterministic association mechanics, not OCR, answer extraction, semantic correctness or scoring quality.
 - Real deployment must preserve parent/child question hierarchy, page references, rubric versions, teacher overrides and review flags.
 - No paid LLM/API, GPU or student data.
+
+
+## Verified synthetic result
+
+- Successful run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52693716795
+- 9/9 expected associations; 0 false positives; 0 false negatives.
+- Precision, recall and F1: 1.0 on the three synthetic cases.
+- All 10 questions had standard-answer and rubric reference fields.
+- Synthetic boxes only; no OCR or real answer sheets were evaluated.
