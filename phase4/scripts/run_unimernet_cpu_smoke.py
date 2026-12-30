@@ -2,6 +2,7 @@
 """Run genuine UniMERNet tiny inference on synthetic formula crops, CPU only."""
 import argparse
 import json
+import re
 import time
 from pathlib import Path
 
@@ -11,6 +12,54 @@ from PIL import Image
 
 def norm_latex(value):
     return "".join(value.split()).replace(r"\,", "").replace(r"\!", "")
+
+
+def strip_outer_braces(value):
+    while value.startswith("{") and value.endswith("}"):
+        depth = 0
+        closes_at_end = False
+        for index, char in enumerate(value):
+            if char == "{":
+                depth += 1
+            elif char == "}":
+                depth -= 1
+                if depth == 0:
+                    closes_at_end = index == len(value) - 1
+                    break
+        if not closes_at_end:
+            break
+        value = value[1:-1]
+    return value
+
+
+def format_norm_latex(value):
+    """Conservative formatting normalization; not mathematical equivalence."""
+    value = norm_latex(value)
+    for command in (r"\textstyle", r"\displaystyle", r"\,", r"\!", r"\:", r"\;", r"\quad", r"\qquad", r"\enspace"):
+        value = value.replace(command, "")
+    value = re.sub(r"\\begin\{array\}\{[lcr]+\}(.*?)\\end\{array\}", r"\1", value)
+    # Drop only redundant grouping braces around a complete simple fraction.
+    fraction = re.compile(r"\{(\\frac\{[^{}]*\}\{[^{}]*\})\}")
+    previous = None
+    while previous != value:
+        previous = value
+        value = fraction.sub(r"\1", value)
+    value = strip_outer_braces(value)
+    # LaTeX treats a single unbraced exponent token and its braced form alike.
+    value = re.sub(r"\^([A-Za-z0-9])", r"^{\1}", value)
+    return value
+
+
+def validate_normalizer():
+    cases = [
+        (r"x ^ { 2 }", r"x^2"),
+        (r"\textstyle { {\frac { 3 } { 4 } } }", r"\frac{3}{4}"),
+        (r"\begin{array} { r } { S = \frac { 1 } { 2 } b h } \end{array}", r"S=\frac{1}{2}bh"),
+        (r"\, a ^ { 2 } + b ^ { 2 } = c ^ { 2 }", r"a^2+b^2=c^2"),
+    ]
+    for actual, expected in cases:
+        if format_norm_latex(actual) != format_norm_latex(expected):
+            raise AssertionError(f"format normalizer regression: {actual!r} != {expected!r}")
 
 
 def levenshtein(a, b):
@@ -23,6 +72,11 @@ def levenshtein(a, b):
     return previous[-1]
 
 
+def similarity(a, b):
+    denominator = max(len(a), len(b), 1)
+    return round(1 - levenshtein(a, b) / denominator, 6)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--manifest", default="phase4/testdata/manifest.json")
@@ -30,6 +84,7 @@ def main():
     parser.add_argument("--out", default="phase4/reports/unimernet-tiny-cpu.json")
     args = parser.parse_args()
 
+    validate_normalizer()
     torch.set_num_threads(2)
     torch.set_grad_enabled(False)
     device = torch.device("cpu")
@@ -60,29 +115,38 @@ def main():
         elapsed = time.perf_counter() - started
         prediction = output["pred_str"][0]
         reference = item["latex"]
-        distance = levenshtein(norm_latex(reference), norm_latex(prediction))
-        denominator = max(len(norm_latex(reference)), len(norm_latex(prediction)), 1)
+        strict_reference, strict_prediction = norm_latex(reference), norm_latex(prediction)
+        format_reference, format_prediction = format_norm_latex(reference), format_norm_latex(prediction)
         rows.append({
             "formula_id": item["formula_id"],
             "question_id": item["question_id"],
             "formula_type": item["formula_type"],
             "reference_latex": reference,
             "predicted_latex": prediction,
-            "exact_match_normalized": norm_latex(reference) == norm_latex(prediction),
-            "normalized_edit_similarity": round(1 - distance / denominator, 6),
+            "strict_exact_match": strict_reference == strict_prediction,
+            "strict_edit_similarity": similarity(strict_reference, strict_prediction),
+            "format_normalized_exact_match": format_reference == format_prediction,
+            "format_normalized_edit_similarity": similarity(format_reference, format_prediction),
             "inference_seconds": round(elapsed, 4),
         })
-        print(f'{item["formula_id"]}: {elapsed:.3f}s; exact={rows[-1]["exact_match_normalized"]}')
+        print(f'{item["formula_id"]}: {elapsed:.3f}s; format_exact={rows[-1]["format_normalized_exact_match"]}')
 
     by_type = {}
     for row in rows:
-        bucket = by_type.setdefault(row["formula_type"], {"count": 0, "exact_match_count": 0, "mean_edit_similarity": 0.0})
+        bucket = by_type.setdefault(row["formula_type"], {
+            "count": 0,
+            "strict_exact_match_count": 0,
+            "format_normalized_exact_match_count": 0,
+            "mean_format_normalized_edit_similarity": 0.0,
+        })
         bucket["count"] += 1
-        bucket["exact_match_count"] += int(row["exact_match_normalized"])
-        bucket["mean_edit_similarity"] += row["normalized_edit_similarity"]
+        bucket["strict_exact_match_count"] += int(row["strict_exact_match"])
+        bucket["format_normalized_exact_match_count"] += int(row["format_normalized_exact_match"])
+        bucket["mean_format_normalized_edit_similarity"] += row["format_normalized_edit_similarity"]
     for bucket in by_type.values():
-        bucket["exact_match_rate"] = round(bucket["exact_match_count"] / bucket["count"], 6)
-        bucket["mean_edit_similarity"] = round(bucket["mean_edit_similarity"] / bucket["count"], 6)
+        bucket["strict_exact_match_rate"] = round(bucket["strict_exact_match_count"] / bucket["count"], 6)
+        bucket["format_normalized_exact_match_rate"] = round(bucket["format_normalized_exact_match_count"] / bucket["count"], 6)
+        bucket["mean_format_normalized_edit_similarity"] = round(bucket["mean_format_normalized_edit_similarity"] / bucket["count"], 6)
 
     report = {
         "status": "completed",
@@ -90,11 +154,15 @@ def main():
         "device": "cpu",
         "torch_version": torch.__version__,
         "sample_count": len(rows),
-        "normalized_exact_match_count": sum(r["exact_match_normalized"] for r in rows),
-        "normalized_exact_match_rate": round(sum(r["exact_match_normalized"] for r in rows) / max(len(rows), 1), 6),
-        "mean_normalized_edit_similarity": round(sum(r["normalized_edit_similarity"] for r in rows) / max(len(rows), 1), 6),
+        "strict_exact_match_count": sum(r["strict_exact_match"] for r in rows),
+        "strict_exact_match_rate": round(sum(r["strict_exact_match"] for r in rows) / max(len(rows), 1), 6),
+        "format_normalized_exact_match_count": sum(r["format_normalized_exact_match"] for r in rows),
+        "format_normalized_exact_match_rate": round(sum(r["format_normalized_exact_match"] for r in rows) / max(len(rows), 1), 6),
+        "mean_strict_edit_similarity": round(sum(r["strict_edit_similarity"] for r in rows) / max(len(rows), 1), 6),
+        "mean_format_normalized_edit_similarity": round(sum(r["format_normalized_edit_similarity"] for r in rows) / max(len(rows), 1), 6),
         "mean_inference_seconds": round(sum(r["inference_seconds"] for r in rows) / max(len(rows), 1), 4),
         "by_formula_type": by_type,
+        "normalization_note": "Formatting-tolerant string comparison only; not mathematical equivalence and not official CDM.",
         "dataset_kind": data["dataset_kind"],
         "synthetic_only": True,
         "handwriting_evaluated": False,
