@@ -162,3 +162,30 @@ No reviewed repository met all of: mature upstream, reproducible offline CPU inf
 ### Phase 5B PP-DocLayout V3/V4
 - Run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52692607267
 - CPU dependencies and synthetic fixture generation completed; V3/V4 model comparison was still executing at time of report. No result is claimed yet.
+
+## Additional verified execution results — 2026-12-30
+
+### Phase 5B PP-DocLayoutV3/V4 first comparison
+- Run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52692607267 — CI success.
+- 12 synthetic pages / 63 GT questions. V3 CPU layout inference total: 28.215 s; V4: 18.354 s (about 35% lower elapsed time in this small run; not a statistically controlled performance claim).
+- Both models returned generic layout elements; V4 per-page element counts varied versus V3. They do not emit logical question IDs.
+- Combined OCR/marker segmentation still scored 0 precision/recall/F1 and 0 crop IoU in this first comparison. Inspection of raw OCR coordinates showed the first marker on a page was excluded by a y>150 filter; parenthesis OCR variants and missing-number handling were also too strict.
+- Corrective commit: 67b03eefe9060dff5ea873e09001e4162c4f06ef lowers the header cutoff, accepts OCR variants such as 7) and permits a bounded forward skip when an earlier question marker is missed. New comparison and full Phase 5 regression runs are queued/running; do not treat the first comparison as passing.
+
+### Phase 7A OpenVINO CPU smoke test passed
+- Corrected run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52693491684 — completed/success.
+- Official Open Model Zoo FP16-INT8 model (17,321,072 bytes), CPU inference, 4,058-character vocabulary.
+- Two synthetic machine-rendered Chinese lines were decoded exactly; mean CPU inference 0.149 s per line.
+- This validates model loading, preprocessing, inference and CTC decoding only. It is not handwritten-answer accuracy; no SCUT-EPT images were used.
+
+### Phase 8A synthetic question-answer-rubric association passed
+- Run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52693716795 — completed/success.
+- Uses SciPy 1.15.2 scipy.optimize.linear_sum_assignment for one-to-one Hungarian matching.
+- 3 cases / 10 questions / 9 expected associations, including two columns, shuffled detection order, one missing answer region and one unrelated noise region.
+- TP=9, FP=0, FN=0; synthetic association precision/recall/F1 all 1.0; standard-answer/rubric reference presence 100%.
+- This only verifies the assignment mechanism on hand-authored synthetic boxes. Geometry scores are fixtures; it does not validate OCR boxes, semantic answer correctness or grading quality.
+
+### Current reruns
+- Phase 6 UVDoc after removing pixel-array JSON serialization: run 52693438230, in progress at last status check.
+- Phase 5 updated question segmentation and V3/V4 comparison: runs 52693822039 and 52693821975, pending/queued at last status check.
+- Phase 8 harness remains green; no production merge has been made.
