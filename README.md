@@ -20,6 +20,8 @@
 | Phase 4A | 32 个合成印刷体公式 crop、8 个题目区域、32/32 题目关联检查与指标自测 | CPU CI 通过 |
 | Phase 4B | UniMERNet tiny 真正 CPU 推理 | 32 条扩展样本推理成功；严格 LaTeX 匹配 11/32（34.38%）；格式归一化匹配 31/32（96.88%）；均值 0.4146 秒/公式 |
 
+| Phase 5 | PaddleOCR 3.8.0 + PP-DocLayoutV3 CPU；12页合成中文试卷，题目级切分 | 正在验证；结果以 Actions 报告为准 |
+
 ## 重要限制
 
 - Phase 1 / 2 的 26/26 只是小样本关键字符串召回率，不是 CER、完整文本准确率、公式结构准确率、手写识别准确率或批改准确率。
@@ -33,6 +35,8 @@
 - [Phase 2 — 手写、公式与批改验证](phase2/README.md)
 - [Phase 3 — 数学评分与教师复核指标框架](phase3/README.md)
 - [Phase 4 — 数学公式识别与答题区域匹配计划](phase4/README.md)
+- [Phase 5 — 题目级试卷切分验证](phase5/README.md)
+- [Phase 5 CPU workflow](.github/workflows/phase5-question-segmentation-cpu.yml)
 - [Phase 4A synthetic fixture workflow](.github/workflows/phase4-synthetic-fixture.yml)
 - [Phase 4A successful CPU run](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52581692506)
 - [Phase 4B initial UniMERNet tiny CPU inference success](https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52582091961)
