@@ -74,7 +74,7 @@ def main():
  for i,text in enumerate(EXPECTED,1):
   path=DATA/f"synthetic_print_line_{i}.png";render_line(text,path,font)
   tensor=preprocess(path,96,2000)
-  start=time.perf_counter();request.infer({input_port:tensor});elapsed=time.perf_counter()-start
+  start=time.perf_counter();request.infer({input_port.get_any_name():tensor});elapsed=time.perf_counter()-start
   prediction=request.get_tensor(output_port).data[:]
   decoded=decode(prediction,characters);total+=elapsed
   records.append({"sample":path.name,"reference_printed_text":text,"prediction":decoded,"inference_seconds":round(elapsed,4),"nonempty_prediction":bool(decoded)})
