@@ -1,0 +1,118 @@
+# GitHub Open-Source Component Audit — 2026-12-30
+
+## Decision rule
+Do not design replacement algorithms before searching for reusable upstream code. For each phase, evaluate task fit, upstream activity, runnable inference/training code, code and model-weight licenses separately, dataset rights separately, CPU/free-runner feasibility, and evidence quality. Stars are a discovery signal, not proof of quality.
+
+This review is based on public repository metadata and README/source inspection. No third-party code has been copied or executed as part of this audit.
+
+## Executive summary
+
+| Phase | Primary upstream candidate | Secondary/reference candidate | Decision |
+|---|---|---|---|
+| 6 — camera preprocessing | [ZZZHANG-jx/DocRes](https://github.com/ZZZHANG-jx/DocRes) for dewarping, deshadowing, deblurring and appearance restoration | [PINTO0309/doc-dewarping](https://github.com/PINTO0309/doc-dewarping); [munawaransary/deshscan](https://github.com/munawaransary/deshscan) | Test DocRes first; keep lightweight scanner as baseline |
+| 5 — page layout and question segmentation | [PaddlePaddle/PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR): PP-StructureV3, PP-DocLayout family and PaddleOCR-VL | [HiLEx-DLA/HiLEx](https://github.com/HiLEx-DLA/HiLEx) annotation benchmark | PaddleOCR is the executable engine; HiLEx is a dataset/schema reference, not a Chinese K12 model |
+| 7 — OCR, formula and handwriting | [PaddlePaddle/PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR); [opendatalab/UniMERNet](https://github.com/opendatalab/UniMERNet) | [openvinotoolkit/open_model_zoo](https://github.com/openvinotoolkit/open_model_zoo) Chinese handwriting model; [intel/handwritten-chinese-ocr-samples](https://github.com/intel/handwritten-chinese-ocr-samples) training reference | Keep UniMERNet; compare handwriting models on authorized/synthetic samples |
+| 8 — answer/rubric mapping and scoring | No fully mature, zero-cost, production-ready repository verified | [GiffyCOOL/evaldesk](https://github.com/GiffyCOOL/evaldesk); [samsadar236/gradeops](https://github.com/samsadar236/gradeops) | Architecture references only; no hosted paid LLM calls |
+
+## Phase 6 — camera preprocessing
+
+### DocRes
+- Repository: https://github.com/ZZZHANG-jx/DocRes
+- Official implementation of CVPR 2024 document restoration work.
+- Supports dewarping, deshadowing, appearance enhancement, deblurring, binarization and end-to-end restoration.
+- Metadata at review time: 711 stars, 75 forks, last push 2025-08-03, MIT code license.
+- Inference requires separately downloaded model weights (docres.pkl and MBD weights); README provides inference/evaluation entry points.
+- Decision: best research-backed restoration candidate for a controlled CPU feasibility test. Model-weight license, download size, CPU runtime and dependency reproducibility must be checked before adoption.
+
+### doc-dewarping
+- Repository: https://github.com/PINTO0309/doc-dewarping
+- Classical computer vision and numerical optimization; no learned weights required; MIT.
+- Supports curved-page geometry and text-line/line-segment based surface estimation.
+- Metadata: 14 stars and 3 commits at review time. Too small to call a mature production dependency.
+- Decision: optional curved-page comparison baseline only.
+
+### deshscan
+- Repository: https://github.com/munawaransary/deshscan
+- MIT; local OpenCV scanner, homography perspective correction, 1.9M-parameter neural shadow removal and classical fallback; README reports 7 tests.
+- Metadata: 4 stars at review time; trained corner-segmentation and page dewarping remain on its roadmap.
+- Decision: useful small reference implementation, not the main production dependency.
+
+### Phase 6 conclusion
+Do not make the current hand-written contour demo the production design. Benchmark DocRes against a lightweight scanner baseline on synthetic camera photos with tilt, perspective, shadow, blur and curved pages. Measure downstream OCR improvement, not only image appearance. Model weights need their own terms; they do not automatically inherit the code license.
+
+## Phase 5 — document layout and question segmentation
+
+### PaddleOCR
+- Repository: https://github.com/PaddlePaddle/PaddleOCR
+- Apache-2.0.
+- Large, actively maintained upstream (95k+ stars at review time).
+- Current README documents PP-StructureV3 for coordinate-rich structured output, PP-DocLayout layout detection, and PaddleOCR-VL-1.8 with PP-DocLayoutV4 and multi-page post-processing.
+- Provides runnable inference pipelines and model families. It does not provide a ready-made Chinese K12 logical question segmentation model; question grouping and parent/child relations still need validation.
+- Decision: primary layout/OCR foundation. Compare current PP-DocLayoutV3 with a supported newer pipeline only after pinning versions and confirming CPU memory/runtime.
+
+### HiLEx
+- Repository: https://github.com/HiLEx-DLA/HiLEx
+- Dataset license: CC BY 4.0, attribution required.
+- 1,965 question-paper pages from eight competitive exams; all source exams are English.
+- Six hierarchical classes: Question_Paper_Area, Question_Answer_Block, Question_Block, Answer_Block, Instruction and Description.
+- COCO and YOLO annotations; reported expert inter-annotator kappa above 0.90; benchmark reports Detectron2 around 94% mAP@50.
+- Repository is mainly dataset, annotations and benchmark material; it is not a drop-in Chinese exam segmentation engine.
+- Decision: use its hierarchy and evaluation design as a reference. Do not claim transfer to Chinese K12 without a separately annotated Chinese test set. Review source image redistribution/derivative terms before copying samples into another public repository.
+
+### Phase 5 conclusion
+Keep PaddleOCR as the execution engine, but change the benchmark target from OCR marker heuristics to model-generated region proposals plus hierarchical association. Evaluate parent question, subquestion, options, instructions, answer area and cross-page continuation separately. HiLEx is an annotation/reference resource, not proof that Chinese exam segmentation is solved.
+
+## Phase 7 — per-question OCR, formula recognition and handwriting
+
+### Printed Chinese text
+Primary candidate: PaddleOCR PP-OCR family / PP-StructureV3. Existing Phase 1/2 CPU results are printed synthetic samples only; they do not prove handwriting recognition.
+
+### Mathematical expressions
+- Repository: https://github.com/opendatalab/UniMERNet
+- Apache-2.0 code; tiny model is approximately 441 MB according to upstream README/model card.
+- Official evaluation includes UniMER-Test handwritten expressions and CDM; Chinese formula evaluation support is documented.
+- Existing project test: 32 synthetic formula crops; 31/32 formatting-normalized string matches, but strict exact LaTeX match was 11/32. This is not CDM or mathematical equivalence.
+- Decision: keep as the formula recognition candidate; add official CDM-style evaluation where feasible and separately measure handwritten formula performance.
+
+### Chinese handwriting
+- Candidate: https://github.com/openvinotoolkit/open_model_zoo/tree/master/models/intel/handwritten-simplified-chinese-recognition-0001
+- Model is line-level simplified Chinese handwriting recognition for SCUT-EPT; published OpenVINO model page reports 75.31% accuracy on its stated SCUT-EPT test subset. It is not a full answer-sheet page parser.
+- Related training reference: https://github.com/intel/handwritten-chinese-ocr-samples. The repository is archived and says Intel no longer accepts patches. Its repository API metadata did not expose an SPDX license even though README text references Apache-2.0; verify exact LICENSE and model terms before copying.
+- Candidate: https://github.com/chineseocr/trocr-chinese
+- README reports Chinese handwriting results, but setup asks for GPU and model weights are distributed via external links; repository metadata does not show a license and the project has not been updated since 2023.
+- Decision: OpenVINO HCTR is the first line-level CPU comparison candidate, subject to model/dataset license confirmation. Hold TrOCR-Chinese until code license, weight license, data rights and reproducible download are established.
+
+### Dataset restrictions
+Do not download or republish CASIA-HWDB/CASIA-onDo, CROHME or other datasets whose commercial/redistribution terms are incompatible or unresolved. Code/model licenses do not automatically grant rights to training images or pretrained weights. Until an authorized dataset is available, use generated synthetic samples for pipeline tests and label them synthetic; do not call them a handwriting accuracy benchmark.
+
+## Phase 8 — question, answer and rubric matching
+
+### EvalDesk
+- Repository: https://github.com/GiffyCOOL/evaldesk
+- MIT; 0 stars at review time; last push 2026-11-25.
+- README describes page-level Chandra OCR, answer-to-question mapping using markers and Hungarian assignment, Qwen3-1.7B scoring, STS/NLI verification and review flags.
+- README reports a benchmark on 12 handwritten booklets and correlation r=0.73; project-reported results, not independently reproduced here.
+- Runtime: README says Chandra OCR 2 is about 10.6 GB and practical floor is a 16 GB GPU/T4. This conflicts with our free standard CPU-only GitHub Actions constraint.
+- Decision: useful architecture and error-analysis reference; do not adopt its full runtime.
+
+### GradeOps
+- Repository: https://github.com/samsadar236/gradeops
+- Small prototype; README default uses Gemini hosted OCR/LLM and optionally Qwen-VL on GPU. Requires a Google API key for the default path.
+- Decision: human-review dashboard, rubric builder and audit-log patterns may be studied; hosted provider path is not allowed under the no-cost constraint.
+
+### Phase 8 conclusion
+No reviewed repository met all of: mature upstream, reproducible offline CPU inference, Chinese K12 fit, explicit model/data rights, and independently verified grading quality. Continue using the existing deterministic rubric/teacher-adjudication harness while borrowing auditable mapping, uncertainty routing, versioned rubrics, claim-level evidence and human override patterns. Do not auto-finalize student scores.
+
+## Required next tests before integration
+1. Phase 6: run DocRes inference on a small synthetic distortion suite; verify model-weight license, download size, CPU memory and latency. Compare downstream OCR, not just image appearance.
+2. Phase 5: run PP-DocLayout/PP-Structure on 100+ synthetic Chinese exam pages; add question hierarchy and cross-page cases. Use HiLEx as schema/benchmark reference unless image rights and English-to-Chinese transfer are explicitly addressed.
+3. Phase 7: compare PP-OCR handwriting-capable model, OpenVINO HCTR and UniMERNet tiny on isolated line/formula crops. Use separate text CER/WER and formula CDM metrics.
+4. Phase 8: reproduce answer mapping and rubric evidence checks with synthetic teacher-adjudicated examples; record mapping precision/recall, MAE, QWK, evidence traceability and teacher override rate.
+5. Only merge a component into the private product repository after license, model weights, dataset rights, CPU cost and quality gates pass.
+
+## Cost and privacy boundary
+- Public benchmark repository only; synthetic data only.
+- GitHub-hosted standard ubuntu-latest CPU runner only.
+- No GPU/larger runner, hosted paid API, cloud upgrade, payment method, secrets, credentials or student data.
+- If an upstream candidate cannot run within the free CPU runner, record the limitation; do not upgrade resources.
+- The private product repository remains unchanged by this audit.
