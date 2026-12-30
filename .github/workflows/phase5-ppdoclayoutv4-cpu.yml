@@ -1,0 +1,45 @@
+name: Phase 5 PP-DocLayoutV3 V4 CPU Comparison
+on:
+  push:
+    branches: [main]
+    paths:
+      - "phase5/scripts/run_ppdoclayoutv4_comparison.py"
+      - "phase5/scripts/generate_question_pages.py"
+      - ".github/workflows/phase5-ppdoclayoutv4-cpu.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phase5-ppdoclayoutv4-cpu-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  layout-comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CJK font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Install pinned upstream CPU inference stack
+        run: |
+          python -m pip install paddlepaddle==3.2.1
+          python -m pip install paddleocr==3.8.0
+      - name: Generate fixed synthetic question-paper set
+        run: python phase5/scripts/generate_question_pages.py
+      - name: Compare official PP-DocLayoutV3 and V4 plus OCR question markers
+        env:
+          PADDLE_PDX_MODEL_SOURCE: BOS
+        run: python phase5/scripts/run_ppdoclayoutv4_comparison.py
+      - name: Upload one-day comparison report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase5-ppdoclayoutv4-comparison-report
+          path: phase5/reports/ppdoclayoutv4-comparison.json
+          if-no-files-found: warn
+          retention-days: 1
