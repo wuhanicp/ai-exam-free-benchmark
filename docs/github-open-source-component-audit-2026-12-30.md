@@ -116,3 +116,26 @@ No reviewed repository met all of: mature upstream, reproducible offline CPU inf
 - No GPU/larger runner, hosted paid API, cloud upgrade, payment method, secrets, credentials or student data.
 - If an upstream candidate cannot run within the free CPU runner, record the limitation; do not upgrade resources.
 - The private product repository remains unchanged by this audit.
+
+
+## Execution update — 2026-12-30
+
+### Phase 6 selection revised: UVDoc is the first executable candidate
+- Official model card: https://huggingface.co/PaddlePaddle/UVDoc
+- ONNX variant: https://huggingface.co/PaddlePaddle/UVDoc_onnx
+- Both model cards declare Apache-2.0; ONNX checkpoint is 31.7 MB.
+- PaddleOCR official module: TextImageUnwarping(model_name="UVDoc"); documented CPU path.
+- The official PaddleOCR docs list UVDoc at 30.3 MB and report 869.82 ms CPU inference in the documented benchmark's high-performance CPU mode (Intel Xeon Gold 6271C, 8 threads); this is upstream-reported, not our measurement.
+- This is a better first free-CPU test candidate than DocRes. DocRes remains held because its official repository's CUDA-era torch 1.11 requirements are awkward on the current runner and its OneDrive checkpoint links do not separately establish weight terms.
+- New workflow: .github/workflows/phase6-uvdoc-cpu.yml; script: phase6/scripts/run_uvdoc_cpu_benchmark.py.
+
+### Phase 5: PP-DocLayoutV4 added to the comparison
+- PaddleOCR 3.8 documentation supports standalone PP-DocLayoutV4 and states that it predicts element classes, quadrilateral boundaries, reading order and page deformation.
+- The full PaddleOCR-VL-1.8 stack still has a GPU requirement for its VLM server; this benchmark intentionally tests the standalone layout model only on CPU, not the entire VLM pipeline.
+- New workflow: .github/workflows/phase5-ppdoclayoutv4-cpu.yml; script: phase5/scripts/run_ppdoclayoutv4_comparison.py.
+- The previous Phase 5 run was a CI success but the benchmark report had 0/63 question markers. Root cause: the Python raw regex was double-escaped and matched literal backslashes rather than whitespace/digits. The new script corrects the expression and records raw OCR line text/coordinates. It also infers columns from OCR geometry rather than reading the ground-truth layout label as input.
+
+### Current run status at update time
+- Phase 6 UVDoc run: 52692602589, in progress.
+- Phase 5 PP-DocLayoutV3/V4 comparison: 52692607267, queued/in progress.
+- No inference result is claimed until the uploaded reports are inspected.
