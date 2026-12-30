@@ -66,16 +66,19 @@ For full answer pages:
 ## Phase 4B — UniMERNet tiny genuine CPU inference
 
 - Initial 8-case run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52582091961 — success; all workflow steps completed, including model load and inference.
-- Expanded 32-case run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52686993439 — success; all 32 model inferences completed.
+- Expanded 32-case initial run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52686993439 — success; all 32 model inferences completed.
+- Final 32-case run with formatting-normalized comparison: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52687876473 — success; all 32 model inferences and normalizer regression assertions passed.
 - Model: `wanderkid/unimernet_tiny`, CPU-only PyTorch 2.2.2.
 - Dataset: 32 synthetic printed formula crops across eight question groups; no handwriting samples.
 - Strict exact LaTeX match after whitespace normalization: **11/32 (34.375%)**.
-- Mean normalized character edit similarity: **81.093%**.
-- Mean per-crop inference time: **0.8331 seconds**.
-- Report artifact: `phase4b-unimernet-tiny-cpu-report`, 1,894 bytes, one-day retention.
-- By formula type: factorization 2/4; linear equations 3/4; systems 4/4; inequalities 2/2; quadratic, fraction, radical, exponent and geometry groups had 0 strict exact matches.
+- Formatting-normalized exact string match after selected spacing/style/wrapper normalization: **31/32 (96.875%)**.
+- Mean strict character edit similarity: **81.272%**; mean formatting-normalized edit similarity: **99.479%**.
+- Mean per-crop inference time: **0.4146 seconds**.
+- Report artifact: `phase4b-unimernet-tiny-cpu-report`, 2,031 bytes, one-day retention.
+- Formatting-normalized exact matches by type: quadratic 4/4; factorization 4/4; fractions 4/4; radicals 4/4; exponents 4/4; linear equations 3/4; systems 4/4; inequalities 2/2; geometry 2/2.
+- The single remaining mismatch is F023: reference `4x-7=9`, prediction `4X-7=9` (uppercase/lowercase variable distinction).
 
-A second evaluation layer has now been added to distinguish some harmless LaTeX formatting differences from strict string mismatch. It removes selected spacing/style commands, unwraps simple array wrappers, normalizes single-token exponent braces, and removes narrowly defined redundant braces around simple fractions. This is a **formatting-tolerant string comparison**, not mathematical equivalence and not the official CDM metric. Regression assertions validate the normalizer before model inference. A new CI run will report both strict and formatting-normalized exact-match rates.
+A second evaluation layer distinguishes harmless LaTeX formatting differences from strict string mismatch. It removes selected spacing/style commands, unwraps simple array wrappers, normalizes single-token exponent braces, and removes narrowly defined redundant braces around simple fractions and radicals. Regression assertions validate the normalizer before model inference. The final run reports both strict and formatting-normalized exact-match rates. The formatting-normalized result is still a **string comparison**, not mathematical equivalence and not the official CDM metric.
 
 The 32-case run establishes CPU execution and exposes formula-type weaknesses, but it remains a small synthetic printed-formula smoke test. It does not validate handwriting recognition, real answer-sheet region detection, mathematical correctness, or grading quality. The upstream CDM implementation documents dependencies including Node.js, ImageMagick 7 and TeX Live; the full environment is heavier than this smoke test, so no CDM installation has been attempted.
 ## Zero-cost execution policy
@@ -89,6 +92,6 @@ The 32-case run establishes CPU execution and exposes formula-type weaknesses, b
 
 - Phase 4A expanded synthetic fixture generation and annotation validation: passed (32 formulas, 8 question regions).
 - Phase 4B UniMERNet tiny CPU inference: expanded 32-case regression passed; 32/32 inferences completed, 11/32 strict exact matches.
-- Phase 4B formatting-normalized evaluation: conservative LaTeX formatting normalizer and regression assertions added; awaiting CI result.
+- Phase 4B formatting-normalized evaluation: passed; 31/32 formatting-normalized exact matches (96.875%), with one case-sensitive variable mismatch.
 - No handwritten dataset download or genuine handwriting benchmark has been performed.
 - Formula recognition is not yet approved for production integration; further evaluation and teacher-review safeguards are required.
