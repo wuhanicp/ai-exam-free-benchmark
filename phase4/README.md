@@ -6,7 +6,7 @@ Phase 4 separates formula recognition from general page OCR. Finding characters 
 
 ## Phase 4A — synthetic printed formula fixture
 
-The generator creates eight formula crops across quadratic, factorization, fraction, radical, exponent, linear-equation and system types, plus one composite answer page. The manifest records formula ID, question ID, formula type, LaTeX, crop path, page ID and bounding box.
+The generator creates 32 formula crops across eight question groups covering quadratic equations, factorization, fractions, radicals, exponents, linear equations, systems, inequalities and geometry, plus one composite answer page. The manifest records formula ID, question ID, formula type, LaTeX, crop path, page ID and bounding box.
 
 The manifest also contains four synthetic question-region boxes. The validator checks that every formula crop center belongs to exactly one question region and that the region's question ID matches the formula annotation. It also checks files, page bounds, duplicate IDs and metric implementations (Levenshtein distance, normalized edit similarity and box IoU).
 
@@ -65,15 +65,15 @@ For full answer pages:
 
 ## Phase 4B — UniMERNet tiny genuine CPU inference
 
-- Run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52582091961
-- Status: success; all workflow steps completed, including model load and inference.
+- Initial 8-case run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52582091961 — success; all workflow steps completed, including model load and inference.
+- Expanded 32-case regression: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52686993439 — rerun attempt 2 is currently executing; dependency installation is in progress.
 - Model: `wanderkid/unimernet_tiny`, CPU-only PyTorch 2.2.2.
 - Dataset: the eight synthetic printed formula crops from Phase 4A; no handwriting samples.
 - Exact LaTeX match after whitespace normalization: **3/8 (37.5%)**.
 - Mean per-crop inference time: **0.4106 seconds**.
 - Report artifact: `phase4b-unimernet-tiny-cpu-report`, 907 bytes, one-day retention.
 
-The three exact matches were factorization, linear equation and a two-equation system. The other five outputs show that strict string-level matching is sensitive to LaTeX formatting and, in some cases, structural differences (for example fraction wrappers and radical contents). Character edit similarity is only a secondary diagnostic. The current normalizer removes whitespace and a small set of LaTeX spacing commands; it is **not** a mathematical-equivalence evaluator or the official CDM metric. Do not interpret 37.5% as the model's general formula-recognition accuracy.
+In the initial eight-case smoke test, the three exact matches were factorization, linear equation and a two-equation system. The other five outputs show that strict string-level matching is sensitive to LaTeX formatting and, in some cases, structural differences (for example fraction wrappers and radical contents). Character edit similarity is only a secondary diagnostic. The current normalizer removes whitespace and a small set of LaTeX spacing commands; it is **not** a mathematical-equivalence evaluator or the official CDM metric. Do not interpret 37.5% as the model's general formula-recognition accuracy.
 
 The model and inference code are now proven to execute on a standard CPU runner. Before any product integration, the next evaluation should adopt the upstream CDM metric and a larger, independently authored and rights-cleared test set. The upstream CDM implementation currently documents dependencies including Node.js, ImageMagick 7 and TeX Live; its full environment is materially heavier than this smoke test, so no CDM installation has been attempted on the standard runner.
 
@@ -86,7 +86,7 @@ The model and inference code are now proven to execute on a standard CPU runner.
 
 ## Status
 
-- Phase 4A synthetic fixture generation and annotation validation: passed.
-- Phase 4B UniMERNet tiny CPU inference: passed; 3/8 strict normalized exact matches on synthetic printed formulas.
+- Phase 4A expanded synthetic fixture generation and annotation validation: passed (32 formulas, 8 question regions).
+- Phase 4B UniMERNet tiny CPU inference: initial 8-case smoke test passed; expanded 32-case regression is in progress.
 - No handwritten dataset download or genuine handwriting benchmark has been performed.
 - Formula recognition is not yet approved for production integration; further evaluation and teacher-review safeguards are required.
