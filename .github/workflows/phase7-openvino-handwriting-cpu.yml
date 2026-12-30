@@ -1,0 +1,39 @@
+name: Phase 7 OpenVINO Chinese Handwriting OCR CPU Smoke
+on:
+  push:
+    branches: [main]
+    paths:
+      - "phase7/scripts/run_openvino_handwriting_smoke.py"
+      - ".github/workflows/phase7-openvino-handwriting-cpu.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: phase7-openvino-handwriting-cpu-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  handwriting-cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CJK font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+      - name: Install pinned CPU runtime and image dependencies
+        run: |
+          python -m pip install openvino==2025.4.0 opencv-python-headless==4.10.0.84 pillow==11.1.0 numpy==1.26.4
+      - name: Run upstream Open Model Zoo model on CPU
+        run: python phase7/scripts/run_openvino_handwriting_smoke.py
+      - name: Upload one-day smoke report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase7-openvino-handwriting-smoke
+          path: phase7/reports/phase7-openvino-handwriting-smoke.json
+          if-no-files-found: warn
+          retention-days: 1
