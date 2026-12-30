@@ -11,6 +11,7 @@ from PIL import Image
 
 
 def norm_latex(value):
+    value = value.replace(r"\ ", "")
     return "".join(value.split()).replace(r"\,", "").replace(r"\!", "")
 
 
