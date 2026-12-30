@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""CPU inference smoke test for Intel Open Model Zoo Chinese handwriting OCR."""
+"""CPU inference smoke test for Intel Open Model Zoo Chinese handwriting OCR.
+
+The model and CTC decoding follow the upstream Open Model Zoo demo.
+"""
 import json,time,urllib.request
 from pathlib import Path
 import cv2
