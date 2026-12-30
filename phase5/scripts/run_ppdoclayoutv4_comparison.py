@@ -5,7 +5,7 @@ from pathlib import Path
 from paddleocr import PaddleOCR,LayoutDetection
 
 # Generator uses ASCII (n) for parent questions and full-width （n） for subquestions.
-PARENT_START=re.compile(r"^\s*\(\s*(\d{1,3})\s*\)")
+PARENT_START=re.compile(r"^\s*(?:\(\s*)?(\d{1,3})\s*\)")
 
 def as_dict(value):
  if hasattr(value,"json"):
