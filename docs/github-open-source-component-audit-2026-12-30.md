@@ -139,3 +139,26 @@ No reviewed repository met all of: mature upstream, reproducible offline CPU inf
 - Phase 6 UVDoc run: 52692602589, in progress.
 - Phase 5 PP-DocLayoutV3/V4 comparison: 52692607267, queued/in progress.
 - No inference result is claimed until the uploaded reports are inspected.
+
+
+## New execution findings — 2026-12-30
+
+### Phase 6B UVDoc first CPU inference completed successfully
+- Run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52692602589
+- CPU inference and artifact upload succeeded using PaddleOCR 3.8.0 / PaddlePaddle 3.2.1.
+- One 1500x1800 synthetic perspective exam page was rectified; the output image is visibly deskewed/flattened to a near-frontal page.
+- The first report measured 25.481 s across model initialization, inference and saving; this is not pure model latency.
+- Downstream OCR CER stayed at 0.3625 before/after; all four key phrases were recognized both times. The fixture was too easy for PaddleOCR, so no measurable OCR improvement can be claimed.
+- Important artifact issue found: PaddleOCR result.save_to_json() serializes the full pixel array and expanded to about 234 MB. Script has been fixed to save only the image and to report initialization, inference and image-save timings separately. A clean rerun is in progress.
+- This remains a single synthetic case, not a real camera-scanning acceptance test.
+
+### Phase 7A OpenVINO Chinese handwriting OCR smoke test
+- Official Open Model Zoo model is Apache-2.0 per repository/model metadata; official FP16-INT8 weights are approximately 17.3 MB and CPU-supported.
+- Official model is line-level, expects grayscale [1,1,96,2000], decodes with CTC and was trained/evaluated on SCUT-EPT; README reports 75.31% label-level accuracy on a restricted SCUT-EPT test subset. This number is upstream-reported and not reproduced here.
+- Initial workflow failed at the OpenVINO inference call because the script passed an Output port object as a dictionary key; logs identified the precise API type mismatch. The script now passes the input tensor name, matching the OpenVINO API's accepted input mapping.
+- Corrected rerun: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52693491684 (in progress at time of report).
+- Test inputs are synthetic machine-rendered Chinese lines, not handwriting. This only tests loading, preprocessing, inference and CTC decoding; it is not an accuracy benchmark. No SCUT-EPT image data is downloaded.
+
+### Phase 5B PP-DocLayout V3/V4
+- Run: https://github.com/wuhanicp/ai-exam-free-benchmark/actions/runs/52692607267
+- CPU dependencies and synthetic fixture generation completed; V3/V4 model comparison was still executing at time of report. No result is claimed yet.
