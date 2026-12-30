@@ -115,3 +115,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+# Baseline run trigger revision: 2026-12-30.
